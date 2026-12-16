@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AfroPredict: an eight-league football analytics SaaS with ensemble models, live odds, EV/Kelly staking, and tiered subscriptions.">
+<meta name="theme-color" content="#f6f3eb">
+<meta property="og:title" content="Titus Kibet | AI Internal Tools &amp; Automation">
+<meta property="og:description" content="Internal automations, multi-agent systems, MCP servers, and dashboards.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+<title>AfroPredict: Football Stats Predictor | Titus Kibet Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header class="site-header">
+<div class="header-inner">
+<div class="site-title">Titus Kibet <span>Portfolio</span></div>
+<nav class="nav">
+<a href="index.html">Home</a>
+<a href="deriv-fleet.html">Deriv Fleet</a>
+<a href="afropredict.html" class="active">AfroPredict</a>
+<a href="deriv-agent.html">deriv_agent v2</a>
+<a href="osint-center.html">OSINT Center</a>
+<a href="mcp-servers.html">MCP Servers</a>
+<a href="n8n-library.html">n8n Library</a>
+</nav>
+</div>
+</header>
+
+<main class="container">
+<a href="index.html" class="back-link">← Back to Portfolio</a>
+
+<header class="page-header">
+<h1>AfroPredict: Football Stats Predictor</h1>
+<p class="subtitle">Multi-tenant sports analytics SaaS: 8 leagues, ensemble ML, live odds, tiered M-Pesa pricing</p>
+<div class="meta">
+<span> <strong>Status:</strong> Live (all 8 backends + frontend running)</span>
+<span> <strong>Root:</strong> project folder</span>
+<span> <strong>Stack:</strong> React 19 + Vite + TS + Tailwind, 8× FastAPI (shared), Supabase, OddsPapi, M-Pesa</span>
+<span> <strong>Frontend:</strong> <code>http://localhost:5173</code></span>
+</div>
+</header>
+
+<nav id="toc" aria-label="On this page"></nav>
+
+<section>
+<h2>Executive Summary</h2>
+<p style="color: var(--muted); line-height: 1.7;">AfroPredict is a <strong>production multi-tenant SaaS</strong> serving football match predictions across 8 major leagues. The backend uses a <strong>config-driven single codebase</strong> deployed as 8 thin FastAPI services (one per league), each with its own model artifacts and Supabase tables. The frontend is a React 19 + Vite + TypeScript dashboard with TanStack Query, Zustand state, and a tiered subscription model (Free/Daily/Weekly/Monthly) with M-Pesa STK Push integration (dummy mode).</p>
+
+<div class="metrics">
+<div class="metric"><div class="value">8</div><div class="label">Leagues</div></div>
+<div class="metric"><div class="value">47</div><div class="label">Features</div></div>
+<div class="metric"><div class="value">5</div><div class="label">Base Models</div></div>
+<div class="metric"><div class="value">4</div><div class="label">Tiers</div></div>
+<div class="metric"><div class="value">0.25</div><div class="label">Kelly Fraction</div></div>
+<div class="metric"><div class="value">1h/6h</div><div class="label">Cache TTL</div></div>
+</div>
+</section>
+
+<section id="architecture">
+<h2>High-Level Architecture</h2>
+<pre class="pipeline"><span class="stage">FRONTEND (React 19 + Vite)</span>
+<span class="stage">Football_Predictor_dashboard/AfroPredict_Dashboard/app/</span>
+ <span class="arrow">•</span> Pages: Landing, Dashboard, LeagueDetail, MatchDetail
+ <span class="arrow">•</span> Pages: Pricing, Payment (M-Pesa dummy), Login, AuthCallback
+ <span class="arrow">•</span> State: Zustand (auth, tier, leagues, daily view count)
+ <span class="arrow">•</span> Data fetch: TanStack React Query + Axios (8 league clients)
+ <span class="arrow">•</span> Auth: Supabase JS client (password + session bootstrap)
+<span class="arrow">└──────────────────────┬──────────────────────────────────────────────┘</span>
+ <span class="arrow">│ HTTPS/HTTP (CORS)</span>
+ <span class="arrow">│ 8 parallel axios clients (one per league)</span>
+<span class="arrow">┌──────────────────────┴──────────────────────────────────────────────┐</span>
+<span class="stage">BACKEND (FastAPI, Python 3.12)</span>
+<span class="stage">fast_api_backends/</span>
+ <span class="arrow">•</span> Shared codebase lives in Bundesliga/app (canonical)
+ <span class="arrow">•</span> 8 thin league deployments, each with own .env + port
+ <span class="arrow">•</span> Single shared .venv
+ <span class="arrow">•</span> Config-driven multi-league via LEAGUE_CONFIG registry</pre>
+</section>
+
+<section id="backend">
+<h2>Backend: League Deployments</h2>
+<p>Each league folder is a <strong>thin deployment</strong> pointing at the shared <code>Bundesliga/app</code> codebase. Each has its own <code>.env</code> (<code>ACTIVE_LEAGUE</code>), data dir, model artifacts, and port.</p>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>League</th><th>Folder</th><th>Port</th><th>ACTIVE_LEAGUE</th><th>Tournament ID</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Bundesliga</td><td><code>Bundesliga/</code></td><td><strong>8010</strong></td><td><code>bundesliga</code></td><td>35</td><td><span class="status-ok"> Running</span></td></tr>
+<tr><td>EPL</td><td><code>EPL/</code></td><td><strong>8001</strong></td><td><code>epl</code></td><td>17</td><td><span class="status-ok"> Running</span></td></tr>
+<tr><td>UCL</td><td><code>UCL/</code></td><td><strong>8002</strong></td><td><code>ucl</code></td><td>7</td><td><span class="status-ok"> Running</span></td></tr>
+<tr><td>La Liga</td><td><code>laliga/</code></td><td><strong>8003</strong></td><td><code>laliga</code></td><td>8</td><td><span class="status-ok"> Running</span></td></tr>
+<tr><td>Ligue 1</td><td><code>Ligue_1_France/</code></td><td><strong>8004</strong></td><td><code>ligue1</code></td><td>34</td><td><span class="status-ok"> Running</span></td></tr>
+<tr><td>Primeira</td><td><code>primeira/</code></td><td><strong>8006</strong></td><td><code>primeira</code></td><td>238</td><td><span class="status-ok"> Running</span></td></tr>
+<tr><td>Eredivisie</td><td><code>eredivisie/</code></td><td><strong>8007</strong></td><td><code>eredivisie</code></td><td>37</td><td><span class="status-ok"> Running</span></td></tr>
+<tr><td>Serie A</td><td><code>series_A/</code></td><td><strong>8008</strong></td><td><code>seriea</code></td><td>23</td><td><span class="status-ok"> Running</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>Shared app (canonical):</strong> <code>fast_api_backends/Bundesliga/app/</code></p>
+
+<h3>Frontend Env Var Mapping (<code>Football_Predictor_dashboard/.../app/.env</code>)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Frontend Env Var</th><th>League</th><th>Port</th></tr></thead>
+<tbody>
+<tr><td><code>VITE_API_BUNDESLIGA</code></td><td>bundesliga</td><td>8010</td></tr>
+<tr><td><code>VITE_API_EPL</code></td><td>epl</td><td>8001</td></tr>
+<tr><td><code>VITE_API_UCL</code></td><td>ucl</td><td>8002</td></tr>
+<tr><td><code>VITE_API_LALIGA</code></td><td>laliga</td><td>8003</td></tr>
+<tr><td><code>VITE_API_LIGUE1</code></td><td>ligue1</td><td>8004</td></tr>
+<tr><td><code>VITE_API_PRIMEIRA</code></td><td>primeira</td><td>8006</td></tr>
+<tr><td><code>VITE_API_EREDIVISIE</code></td><td>eredivisie</td><td>8007</td></tr>
+<tr><td><code>VITE_API_SERIEA</code></td><td>seriea</td><td>8008</td></tr>
+<tr><td><code>VITE_API_AUTH</code></td><td>auth/payments</td><td>8010 (bundesliga)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Port 8000 Note</h3>
+<p><strong>Port 8000</strong> occupied by unrelated service (<code>deriv_agent</code> trading system). Bundesliga moved to <strong>8010</strong>.</p>
+</section>
+
+<section>
+<h2>Backend: Shared Codebase (<code>Bundesliga/app/</code>)</h2>
+
+<h3>3.1 Core Layer</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>app/core/config.py</code></td><td>Pydantic <code>Settings</code> + <code>LEAGUE_CONFIG</code> registry (8 leagues with provider codes, season structure, paths, Supabase table names). <code>ACTIVE_CONFIG</code> resolved from <code>ACTIVE_LEAGUE</code> env. <code>get_league_config(league)</code> helper.</td></tr>
+<tr><td><code>app/core/security.py</code></td><td>JWT verify/mint. <code>decode_access_token()</code> uses ES256 via Supabase JWKS (modern) with HS256 fallback (legacy OTP tokens). <code>create_access_token()</code>: HS256 only. Lazy <code>PyJWKClient</code>.</td></tr>
+<tr><td><code>app/core/supabase_client.py</code></td><td>Thread-local Supabase client (<code>create_client</code> with service-role key). <code>ClientOptions(postgrest_client_timeout=30)</code>. No RLS: service-role key bypasses RLS.</td></tr>
+<tr><td><code>app/dependencies/auth.py</code></td><td><code>get_current_user</code>: FastAPI dependency, HTTPBearer, delegates to <code>decode_access_token</code>. Returns token payload dict.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>3.2 API Endpoints (<code>app/api/v1/endpoints/</code>)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Router Prefix</th><th>Auth</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>auth.py</code></td><td><code>/api/v1/auth</code></td><td> None</td><td><code>POST /request-otp</code> (rate-limited, 5/min), <code>POST /verify-otp</code> (HMAC compare, attempt tracking). Mints HS256 token (24h). Default tier="free".</td></tr>
+<tr><td><code>matches.py</code></td><td><code>/api/v1</code></td><td> Bearer</td><td><code>GET /matches</code> (list with season/limit/offset), <code>GET /matches/seasons</code>. Reads Supabase <code>matches_&lt;league&gt;</code> table.</td></tr>
+<tr><td><code>predict.py</code></td><td><code>/api/v1</code></td><td> Bearer</td><td><code>POST /predict</code> (single match prediction), <code>GET /predict/upcoming</code> (live fixtures scored, cache-backed). Model ensemble + feature engineering + EV analysis.</td></tr>
+<tr><td><code>predictions.py</code></td><td><code>/predictions</code></td><td> Bearer</td><td><code>GET /</code> (list, frontend shape), <code>GET /{match_id}</code> (detail). Fallback chain: live → Supabase table → dummy.</td></tr>
+<tr><td><code>pipeline.py</code></td><td><code>/api/v1</code></td><td> Bearer</td><td><code>POST /pipeline/ingest</code> (background), <code>POST /pipeline/train</code> (background: build_and_save + train_model.py subprocess, then <code>reload_artifacts()</code>), <code>GET /cache/status</code>, <code>GET /cache/status/all</code>, <code>POST /cache/invalidate</code>.</td></tr>
+<tr><td><code>cache.py</code></td><td><code>/api/v1</code></td><td> Bearer</td><td><code>GET /cache/status</code>, <code>GET /cache/status/all</code>, <code>POST /cache/invalidate</code>.</td></tr>
+<tr><td><code>payments.py</code></td><td><code>/api/v1/payments</code></td><td> Bearer</td><td><code>POST /mock-stk-push</code> (dev M-Pesa simulation, auto-succeeds), <code>GET /subscription/{user_id}</code>, <code>DELETE /subscription/{user_id}</code>. In-memory <code>_mock_subscriptions</code>.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>Main app:</strong> <code>app/main.py</code>: FastAPI factory, CORS (dev loopback origins), security headers middleware (CSP, X-Frame-Options, HSTS, etc.), lifespan (cache warm-up on startup), root router registration.</p>
+
+<h3>3.3 Services Layer (<code>app/services/</code>)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>services/cache_service.py</code></td><td>Two-tier cache: bounded <code>OrderedDict</code> LRU (max 64 entries) + Supabase <code>predictions_cache</code> table. TTL: 1h on match days (Tue/Wed/Fri/Sat/Sun), 6h otherwise. <code>get_cached</code>, <code>set_cache</code>, <code>invalidate_cache</code>, <code>get_cache_status</code>.</td></tr>
+<tr><td><code>services/odds_service.py</code></td><td>OddsPapi client (<code>https://api.oddspapi.io/v4</code>). Rate-limit retry (429 → parse "please wait X seconds"). Participant name map (JSON + Supabase + auto-discovery). <code>get_upcoming_fixtures()</code>, <code>extract_1x2_odds()</code> (market 101 → b365h/d/a), <code>calculate_ev()</code>.</td></tr>
+<tr><td><code>services/ev_service.py</code></td><td>+EV comparator. <code>remove_vig()</code> (strip bookmaker margin), <code>compute_ev()</code> ((model_prob × odds) − 1), <code>kelly_stake()</code> (fractional Kelly, default 0.25), <code>find_value_bets()</code> (min_ev=0.02, min_prob=0.20), <code>format_ev_report()</code>.</td></tr>
+<tr><td><code>services/feature_service.py</code></td><td>~888 lines. Feature engineering pipeline: <code>_rolling()</code>, <code>_compute_elo()</code>, <code>_compute_pi_ratings()</code>, <code>_add_xg_features()</code>, <code>_add_parity_features()</code>, <code>_add_draw_features()</code>, <code>_add_possession_features()</code>, <code>_add_squad_features()</code>, <code>build_live_features()</code>, <code>build_and_save()</code>. ~47 feature columns. Uses pandas, Supabase, local parquet fallback.</td></tr>
+<tr><td><code>services/model_service.py</code></td><td>Artifact loaders: <code>load_model()</code>, <code>load_imputer()</code>, <code>load_feature_names()</code>. Loads from <code>MODELS_DIR</code> (joblib <code>.pkl</code>). <strong>NOTE:</strong> <code>predict.py</code> does its own <code>_load_artifacts()</code>: <code>model_service.py</code> is partially stale (references <code>ensemble.pkl</code> which doesn't exist for bundesliga).</td></tr>
+<tr><td><code>services/ingest_service.py</code></td><td>Data ingestion pipeline (<code>ingest_all</code>).</td></tr>
+<tr><td><code>services/dummy_data.py</code></td><td>Off-season dummy prediction rows (fallback when no live data).</td></tr>
+<tr><td><code>services/xg_service.py</code></td><td>xG/npxG from Understat. <strong>Known issue:</strong> <code>home_npxg == home_xg</code> (npxG mislabelled as xG).</td></tr>
+<tr><td><code>services/espn_service.py</code></td><td>ESPN possession % ingestion. Hardcoded season ranges 2010–2025.</td></tr>
+<tr><td><code>services/transfermarkt_service.py</code></td><td>Transfermarkt client: injuries disabled (HTTP 405 stub).</td></tr>
+<tr><td><code>services/understat_player_service.py</code></td><td>Understat player stats (xG, xA, npxG).</td></tr>
+<tr><td><code>services/player_stats_service.py</code></td><td>Player statistics aggregation.</td></tr>
+<tr><td><code>services/squad_availability_service.py</code></td><td>Squad availability/injuries.</td></tr>
+<tr><td><code>services/live_features.py</code></td><td><strong>Facade</strong>: re-exports <code>build_live_features</code> from <code>feature_service</code> (refactor seam, P2-2 partial).</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>3.4 ML Layer (<code>app/ml/</code>)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>ml/features/feature_columns.py</code></td><td><code>FEATURE_COLS</code> (47 columns), <code>LABEL_MAP</code> ({"H":0,"D":1,"A":2}), <code>TARGET_COL="ftr"</code>, <code>N_TEAMS</code>, <code>N_MATCHWEEKS</code>.</td></tr>
+<tr><td><code>ml/models/random_forest_model.py</code></td><td>RF model wrapper.</td></tr>
+<tr><td><code>ml/models/xgb_model.py</code></td><td>XGBoost model wrapper.</td></tr>
+<tr><td><code>ml/models/lgbm_model.py</code></td><td>LightGBM model wrapper.</td></tr>
+<tr><td><code>ml/models/__init__.py</code></td><td>Model exports.</td></tr>
+<tr><td><code>ml/stacking.py</code></td><td>Stacking ensemble (meta-learner, calibration).</td></tr>
+<tr><td><code>ml/evaluation/metrics.py</code></td><td>Evaluation metrics.</td></tr>
+<tr><td><code>ml/utils.py</code></td><td>Shared ML utilities.</td></tr>
+<tr><td><code>ml/xgb_compat.py</code></td><td>XGBoost compatibility helpers.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>3.5 Models (<code>app/models/</code>)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File/Dir</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>models/ensemble.py</code></td><td><code>WeightedSoftVotingModel</code>, <code>StackedEnsemble</code>, <code>TemperatureScaler</code> classes.</td></tr>
+<tr><td><code>models/saved/&lt;league&gt;/</code></td><td>Trained artifacts per league: <code>ensemble_weighted.pkl</code>, <code>ensemble_stacked.pkl</code>, <code>xgb.pkl</code>, <code>cb.pkl</code>, <code>rf.pkl</code>, <code>lr.pkl</code>, <code>mlp.pkl</code>, <code>imputer.pkl</code>, <code>feature_names.pkl</code>, <code>temperature_scaler.pkl</code>, <code>elo_ratings.json</code>, <code>eval_report.json</code>, <code>model_selection.csv</code>.</td></tr>
+<tr><td><code>models/saved/f1/</code></td><td>F1 model artifacts (separate).</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>3.6 Schemas (<code>app/schemas/</code>)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>schemas/auth.py</code></td><td><code>OTPRequest</code>, <code>OTPVerifyRequest</code>, <code>TokenResponse</code>, <code>OTPRequestResponse</code>, <code>TokenData</code>. Phone validated as <code>2547XXXXXXXX</code> regex.</td></tr>
+<tr><td><code>schemas/subscription.py</code></td><td><code>PaymentRequest</code>, <code>SubscriptionOut</code>, <code>MockPaymentResponse</code>.</td></tr>
+<tr><td><code>schemas/prediction.py</code></td><td><code>PredictionRequest</code>, <code>PredictionResponse</code>.</td></tr>
+<tr><td><code>schemas/predictions.py</code></td><td><code>EVAnalysisItem</code>, <code>ModelMetadata</code>, <code>PredictionsModel</code>, <code>PredictionResponse</code> (frontend shape).</td></tr>
+<tr><td><code>schemas/match.py</code></td><td>Match schemas.</td></tr>
+<tr><td><code>schemas/db.sql</code></td><td>Supabase SQL schema definition.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>3.7 Scripts (<code>app/scripts/</code>)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>train_model.py</code></td><td>Model training (XGBoost, LightGBM, RF, MLP, LR, stacking, calibration, cross-validation).</td></tr>
+<tr><td><code>build_features.py</code></td><td>Feature pipeline build.</td></tr>
+<tr><td><code>predict_upcoming.py</code></td><td>Predict upcoming fixtures (CLI, cache to Supabase).</td></tr>
+<tr><td><code>ingest_seasons.py</code></td><td>Ingest historical seasons.</td></tr>
+<tr><td><code>ingest_xg.py</code></td><td>Ingest xG data.</td></tr>
+<tr><td><code>ingest_espn_stats.py</code></td><td>Ingest ESPN possession stats.</td></tr>
+<tr><td><code>ingest_player_stats.py</code></td><td>Ingest player stats.</td></tr>
+<tr><td><code>ingest_player_minutes.py</code></td><td>Ingest player minutes.</td></tr>
+<tr><td><code>upload_odds.py</code></td><td>Upload odds to Supabase.</td></tr>
+<tr><td><code>refresh_injuries.py</code></td><td>Refresh injury data.</td></tr>
+<tr><td><code>seed_participants.py</code></td><td>Seed participant name map.</td></tr>
+<tr><td><code>discover_names.py</code></td><td>Discover team names from OddsPapi.</td></tr>
+<tr><td><code>discover_participants.py</code></td><td>Discover participants.</td></tr>
+<tr><td><code>verify_features.py</code></td><td>Feature verification.</td></tr>
+<tr><td><code>validate_csv.py</code></td><td>CSV validation.</td></tr>
+<tr><td><code>keep_supabase_alive.py</code></td><td>Keep Supabase warm.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>3.8 Shared Utilities</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>app/utils/team_utils.py</code></td><td><code>canonical_team_or_self()</code>, <code>normalise_team()</code>, <code>LEAGUE_CANONICAL_TEAMS</code> dict (canonical club names per league). Cross-league alias normalization.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>Frontend: React/Vite Dashboard</h2>
+<p><strong>Root:</strong> project folder<br>
+<strong>Tech:</strong> React 19, Vite 7, TypeScript, Tailwind CSS, shadcn/ui, Radix UI, Framer Motion, Recharts, Zustand, TanStack React Query, Axios, React Router DOM (hash-based).</p>
+
+<h3>4.1 Entry & Routing (<code>src/</code>)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>src/main.tsx</code></td><td>App entry, <code>createRoot</code>, <code>StrictMode</code>, <code>HashRouter</code>.</td></tr>
+<tr><td><code>src/App.tsx</code></td><td><code>QueryClientProvider</code> (staleTime 5m, refetchInterval 10m, retry 1), <code>AuthBootstrap</code>, lazy-loaded routes, <code>ErrorBoundary</code>, <code>ReactQueryDevtools</code>. Routes: <code>/</code>, <code>/pricing</code>, <code>/payment/mpesa</code>, <code>/auth/login</code>, <code>/auth/callback</code>, <code>/dashboard</code>, <code>/dashboard/:league</code>, <code>/dashboard/:league/:matchId</code>.</td></tr>
+<tr><td><code>src/index.css</code></td><td>Global CSS, Tailwind directives.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>4.2 Pages (<code>src/pages/</code>)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Purpose</th><th>Auth</th></tr></thead>
+<tbody>
+<tr><td><code>LandingPage.tsx</code></td><td>Hero, social proof, league logos, live preview, how it works, pricing CTA, footer.</td><td>Public</td></tr>
+<tr><td><code>DashboardPage.tsx</code></td><td>Today's predictions grid. <code>useQueries</code> fetching all 8 leagues in parallel. League filter bar, filter tabs (all/value_bets/high_confidence), virtualized grid, error banners per league, floating upgrade button (free tier mobile).</td><td>Protected</td></tr>
+<tr><td><code>LeagueDetailPage.tsx</code></td><td>Single league view.</td><td>Protected</td></tr>
+<tr><td><code>MatchDetailPage.tsx</code></td><td>Single match detail (probability chart, confidence meter, EV table, model info).</td><td>Protected</td></tr>
+<tr><td><code>PricingPage.tsx</code></td><td>4-tier pricing grid (Free/Daily/Weekly/Monthly).</td><td>Public</td></tr>
+<tr><td><code>PaymentPage.tsx</code></td><td>M-Pesa payment flow (idle → initiating → check_phone → success/error). Dummy payment: auto-grants tier on success. Confetti on success.</td><td>Protected</td></tr>
+<tr><td><code>LoginPage.tsx</code></td><td>Email/password sign-in &amp; sign-up (Supabase), weak client validation (<code>z.string().email()</code>), guest link. Zod email validation added.</td><td>Public</td></tr>
+<tr><td><code>AuthCallbackPage.tsx</code></td><td>OAuth callback completion.</td><td>Public</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>4.3 Components (<code>src/components/</code>)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>TopNavigation.tsx</code></td><td>Navbar: logo, dashboard/pricing links, <strong>Sign In</strong> OR user tier + name + sign-out button (reads <code>useAppStore</code> auth state).</td></tr>
+<tr><td><code>MobileSidebar.tsx</code></td><td>Mobile navigation drawer, league icons, tier display, sign-out.</td></tr>
+<tr><td><code>AuthBootstrap.tsx</code></td><td>Mounts once, calls <code>initializeAuth()</code>, subscribes to <code>onAuthStateChange</code>, syncs Zustand, sets <code>authReady</code>.</td></tr>
+<tr><td><code>ProtectedRoute.tsx</code></td><td>Gates on <code>authReady</code> then <code>isAuthenticated</code>, redirects to <code>/auth/login</code> with <code>state.from</code>.</td></tr>
+<tr><td><code>ErrorBoundary.tsx</code></td><td>React class ErrorBoundary wrapping routes, reset button.</td></tr>
+<tr><td><code>CacheStatus.tsx</code></td><td>Cache status dot (pulse animation) shown in navbar on dashboard.</td></tr>
+<tr><td><code>ConfidenceMeter.tsx</code></td><td>SVG confidence gauge (memoized).</td></tr>
+<tr><td><code>MatchCard.tsx</code></td><td>Match card: probability bars, EV badges (VALUE BET / AVOID), Kelly %, odds comparison, PremiumGate overlay for free tier (index >= 3 - freeViewCount). Uses <code>useCountdown</code>.</td></tr>
+<tr><td><code>PremiumGate</code> (inline)</td><td>Blur + overlay for free-tier users after 3 daily views.</td></tr>
+<tr><td><code>ProbabilityChart.tsx</code></td><td>Recharts bar chart (lazy-loaded in MatchDetail chunk).</td></tr>
+<tr><td><code>VirtualMatchGrid.tsx</code></td><td><code>react-virtualized</code> <code>AutoSizer</code>+<code>Grid</code> virtualized match grid (P2-1).</td></tr>
+<tr><td><code>SkeletonCard.tsx</code></td><td>Loading skeleton.</td></tr>
+<tr><td><code>PageTransitionWrapper.tsx</code></td><td>Framer Motion page fade+y transitions.</td></tr>
+<tr><td><code>MpesaButton.tsx</code></td><td>Payment button state machine (idle/initiating/check_phone/success).</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>4.4 UI Library (<code>src/components/ui/</code>)</h3>
+<p>shadcn/ui primitives: accordion, alert, avatar, badge, button, card, dialog, dropdown-menu, form, input, popover, select, sheet, sidebar, table, tabs, toast (sonner), tooltip, etc. (~50 components).</p>
+
+<h3>4.5 Sections (<code>src/sections/</code>): Landing Page Composition</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>HeroSection.tsx</code></td><td>Landing hero with CTA.</td></tr>
+<tr><td><code>SocialProofStats.tsx</code></td><td>4-stat grid with <code>useCountUp</code> animation.</td></tr>
+<tr><td><code>LeagueLogos.tsx</code></td><td>8-league circle grid.</td></tr>
+<tr><td><code>LivePredictionPreview.tsx</code></td><td>3 MatchCards (3rd with PremiumGate teaser).</td></tr>
+<tr><td><code>HowItWorks.tsx</code></td><td>3-step cards.</td></tr>
+<tr><td><code>PricingCTABanner.tsx</code></td><td>Gold gradient banner.</td></tr>
+<tr><td><code>Footer.tsx</code></td><td>Logo, links, tagline.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>4.6 Hooks (<code>src/hooks/</code>)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>useCountdown.ts</code></td><td>date-fns interval countdown to kickoff.</td></tr>
+<tr><td><code>useCountUp.ts</code></td><td>IntersectionObserver number animation (<code>useCountUp</code> + <code>useCountUpWithRef</code>).</td></tr>
+<tr><td><code>use-mobile.ts</code></td><td>Mobile breakpoint detection.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>4.7 State (<code>src/stores/</code>)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>app-store.ts</code></td><td><strong>Zustand store</strong> (persisted to localStorage as <code>afropredict-store</code>). Auth (email, token in-memory, isAuthenticated, authReady), tier (free/daily/weekly/monthly), selectedPlan, dailyViewCount (free limit=3/day), lastResetDate, selectedLeagues. <code>login()</code>, <code>logout()</code>, <code>initializeAuth()</code>, <code>incrementViewCount()</code>, <code>toggleLeague()</code>. Partialize persists: email, isAuthenticated, tier, selectedPlan, selectedLeagues. <strong>Token NOT persisted</strong> (read from Supabase session).</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>4.8 Lib (<code>src/lib/</code>)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>supabase.ts</code></td><td>Supabase client (<code>createClient</code> with auto-refresh, persistSession, detectSessionInUrl). <code>tierFromSession()</code> (prefers <code>app_metadata.tier</code>, falls back to <code>user_metadata.tier</code>). <code>signInWithPassword</code>, <code>signUpWithPassword</code>, <code>getSession</code>, <code>signOut</code>, <code>onAuthStateChange</code>.</td></tr>
+<tr><td><code>api/client.ts</code></td><td>Axios instances: <code>createLeagueClient(league)</code> (host-only baseURL, 10s timeout, auth interceptor reading Supabase session), <code>authClient</code> (15s timeout, includes <code>/api/v1</code>). Helpers: <code>fetchLeaguePredictions</code>, <code>fetchMatchDetail</code>, <code>requestOtp</code>, <code>verifyOtp</code>, <code>logout</code>, <code>initiateMpesaPayment</code>, <code>checkPaymentStatus</code>, <code>getSubscription</code> (404: not implemented on backend).</td></tr>
+<tr><td><code>utils.ts</code></td><td>Utility helpers.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>4.9 Types (<code>src/types/index.ts</code>)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Export</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>LeagueKey</code></td><td><code>'epl' \| 'ucl' \| 'laliga' \| 'ligue1' \| 'bundesliga' \| 'primeira' \| 'eredivisie' \| 'seriea'</code>.</td></tr>
+<tr><td><code>League</code></td><td><code>{ key, name }</code>.</td></tr>
+<tr><td><code>PredictionResponse</code></td><td>match_id, home_team, away_team, kickoff, predictions, ev_analysis, model_metadata.</td></tr>
+<tr><td><code>SubscriptionTier</code></td><td>free/daily/weekly/monthly.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>4.10 Tests (<code>src/</code>)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>src/stores/app-store.test.ts</code></td><td>Vitest tests: initial free tier, incrementViewCount limit=3, toggleLeague.</td></tr>
+<tr><td><code>src/test/setup.ts</code></td><td>Vitest setup: jsdom environment, Supabase mock.</td></tr>
+<tr><td><code>vitest.config.ts</code></td><td>Vitest config (jsdom, globals, coverage v8, 80% threshold).</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>Data Flow</h2>
+
+<h3>5.1 Dashboard Load → Predictions</h3>
+<ol style="padding-left: 1.5rem; color: var(--muted); line-height: 1.8;">
+<li>User visits <code>http://localhost:5173/</code> → <code>LandingPage</code> (public)</li>
+<li>User clicks Dashboard → <code>AuthBootstrap</code> initializes Supabase session → <code>ProtectedRoute</code> allows access</li>
+<li><code>DashboardPage</code> mounts → <code>useQueries</code> fires <strong>8 parallel <code>fetchLeaguePredictions(league)</code></strong></li>
+<li>Each league client → <code>GET http://localhost:&lt;port&gt;/predictions</code> (host-only, no <code>/api/v1</code>, mounted at root)</li>
+<li>Backend <code>/predictions</code> → fallback chain:
+ <ul>
+ <li>a) In-memory cache (<code>upcoming_&lt;league&gt;</code> key)</li>
+ <li>b) Live OddsPapi fixtures → <code>_run_prediction()</code> per fixture → model ensemble + features + EV</li>
+ <li>c) Supabase <code>predictions_&lt;league&gt;</code> table</li>
+ <li>d) Dummy rows (off-season fallback, NOT cached)</li>
+ </ul>
+</li>
+<li>React Query merges results → <code>VirtualMatchGrid</code> renders match cards</li>
+<li>Free tier: only first 3 matches visible (index >= 3 - freeViewCount triggers PremiumGate overlay)</li>
+</ol>
+
+<h3>5.2 Single Match Prediction</h3>
+<ol style="padding-left: 1.5rem; color: var(--muted); line-height: 1.8;">
+<li><code>MatchDetailPage</code> → <code>fetchMatchDetail(league, matchId)</code> → <code>GET /predictions/{match_id}</code></li>
+<li>Backend → cache lookup → dummy fallback → returns <code>PredictionResponse</code></li>
+<li>Frontend renders: MatchHeaderCard, ProbabilityChart, ConfidenceCard, ModelInfoCard, EVAnalysisTable, PremiumCTA</li>
+</ol>
+
+<h3>5.3 Auth Flow</h3>
+<ol style="padding-left: 1.5rem; color: var(--muted); line-height: 1.8;">
+<li><code>LoginPage</code> → Supabase <code>signInWithPassword</code> / <code>signUpWithPassword</code></li>
+<li>On success → <code>login(email, token, tier)</code> in Zustand → navigate to <code>/dashboard</code></li>
+<li><code>AuthBootstrap</code> subscribes to <code>onAuthStateChange</code> → keeps store in sync</li>
+<li>API interceptor reads token from Supabase session (not localStorage)</li>
+<li>Backend <code>get_current_user</code> verifies ES256 (JWKS) or HS256 (OTP minted) token</li>
+</ol>
+
+<h3>5.4 Payment Flow (Dummy)</h3>
+<ol style="padding-left: 1.5rem; color: var(--muted); line-height: 1.8;">
+<li><code>PaymentPage</code> → user selects plan (daily/weekly/monthly), enters phone</li>
+<li><code>POST /payments/mock-stk-push</code> → backend auto-succeeds, returns <code>transaction_id</code></li>
+<li>Frontend: <code>setPaymentState('success')</code> → <code>useAppStore.getState().setTier(selectedPlan)</code> → navigate to <code>/dashboard</code></li>
+<li>Tier persisted in Zustand (survives refresh via <code>app_metadata</code> preference or local-paid tier retention)</li>
+</ol>
+
+<h3>5.5 Model Prediction Pipeline</h3>
+<pre class="pipeline"><span class="stage">OddsPapi fixtures</span> <span class="arrow">→</span> <span class="stage">participant name map</span> <span class="arrow">→</span> <span class="stage">canonical team names</span>
+ <span class="arrow">↓</span>
+<span class="stage">extract_1x2_odds</span> <span class="arrow">(</span><span class="stage">market 101</span> <span class="arrow">→</span> <span class="stage">b365h/d/a</span><span class="arrow">)</span>
+ <span class="arrow">↓</span>
+<span class="stage">assemble_feature_row():</span>
+ <span class="arrow">-</span> <span class="stage">latest team row (home/away) from feature parquet</span>
+ <span class="arrow">-</span> <span class="stage">Elo ratings (get_current_elo)</span>
+ <span class="arrow">-</span> <span class="stage">parity features (xg, goals, form, pi, h2h, draw)</span>
+ <span class="arrow">-</span> <span class="stage">odds fair probabilities (remove vig)</span>
+ <span class="arrow">-</span> <span class="stage">is_big_match, matchweek, days_rest</span>
+ <span class="arrow">↓</span>
+<span class="stage">Imputer transform</span> <span class="arrow">→</span> <span class="stage">model.predict_proba()</span> <span class="arrow">→</span> <span class="stage">TemperatureScaler</span> <span class="arrow">(if calibrated)</span>
+ <span class="arrow">↓</span>
+<span class="stage">_map_probabilities()</span> <span class="arrow">→</span> <span class="stage">{H, D, A} probabilities</span>
+ <span class="arrow">↓</span>
+<span class="stage">find_value_bets():</span> <span class="stage">EV = (model_prob × odds) − 1</span>, <span class="stage">Kelly stake</span>
+ <span class="arrow">↓</span>
+<span class="stage">Response:</span> <span class="stage">predicted_outcome, confidence, probabilities, ev_analysis</span></pre>
+</section>
+
+
+
+
+
+
+
+<footer>
+<p>Verified against running system on 2026-12-16. Source: <code>FOOT_SYSTEM_MAP.md</code> in portfolio directory.</p>
+</footer>
+</main>
+<script>
+(function () {
+ var toc = document.getElementById('toc');
+ if (!toc) return;
+ var headings = document.querySelectorAll('main h2');
+ if (!headings.length) return;
+ Array.prototype.forEach.call(headings, function (h, i) {
+ if (!h.id) h.id = 'section-' + (i + 1);
+ var a = document.createElement('a');
+ a.href = '#' + h.id;
+ a.textContent = h.textContent;
+ a.style.fontSize = '0.82rem';
+ a.style.color = '#3f3c35';
+ a.style.textDecoration = 'none';
+ a.style.padding = '0.3rem 0.7rem';
+ a.style.border = '1px solid #e2ddce';
+ a.style.borderRadius = '4px';
+ a.style.background = '#fbf9f3';
+ a.addEventListener('mouseenter', function () { a.style.color = '#1d1b17'; a.style.borderColor = '#b4502e'; });
+ a.addEventListener('mouseleave', function () { a.style.color = '#3f3c35'; a.style.borderColor = '#e2ddce'; });
+ toc.appendChild(a);
+ });
+})();
+</script>
+</body>
+</html>

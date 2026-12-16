@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Five MCP servers for AFFiNE, Laya, Nylas, Red Team Agent, and Stalwart Mail, with launch commands and failure notes.">
+<meta name="theme-color" content="#f6f3eb">
+<meta property="og:title" content="Titus Kibet | AI Internal Tools &amp; Automation">
+<meta property="og:description" content="Internal automations, multi-agent systems, MCP servers, and dashboards.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+<title>MCP Server Ecosystem | Titus Kibet Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="site-title">Titus Kibet <span>Portfolio</span></div>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="deriv-fleet.html">Deriv Fleet</a>
+      <a href="afropredict.html">AfroPredict</a>
+      <a href="deriv-agent.html">deriv_agent v2</a>
+      <a href="osint-center.html">OSINT Center</a>
+      <a href="mcp-servers.html" class="active">MCP Servers</a>
+      <a href="n8n-library.html">n8n Library</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <a href="index.html" class="back-link">← Back to Portfolio</a>
+
+  <header class="page-header">
+    <h1>MCP Server Ecosystem</h1>
+    <p class="subtitle">Five Model Context Protocol servers integrated into the Hermes Agent runtime</p>
+    <div class="meta">
+      <span> <strong>Status:</strong> Integrated and verified</span>
+      <span> <strong>Location:</strong> Server runbooks and the local MCP config</span>
+      <span> <strong>Stack:</strong> MCP stdio/WS servers, Yjs WebSocket, keyring auth, local GPU inference, NASimEmu</span>
+      <span> <strong>Command:</strong> Each server has a documented launch command</span>
+    </div>
+  </header>
+
+  <nav id="toc" aria-label="On this page"></nav>
+
+  <section>
+    <h2>Executive Summary</h2>
+    <p style="color: var(--muted); line-height: 1.7;">Five MCP servers extend Hermes Agent with domain-specific tools: <strong>AFFiNE</strong> (self-hosted workspace, WebSocket/Yjs), <strong>Laya</strong> (local GPU reflex layer, LFM2.5-1.2B, 32-40ms), <strong>Nylas</strong> (38 email/calendar/contacts tools, keyring auth), <strong>Red Team Agent</strong> (NASimEmu-based, READONLY mode), and <strong>Stalwart Mail</strong> (local IMAP/SMTP, app password from env). All are config-driven through the MCP config as <code>mcp_servers.*</code> entries, with per-server runbooks documenting commands, gotchas, and auth methods.</p>
+
+    <div class="metrics">
+      <div class="metric"><div class="value">5</div><div class="label">MCP Servers</div></div>
+      <div class="metric"><div class="value">38</div><div class="label">Nylas Tools</div></div>
+      <div class="metric"><div class="value">32-40ms</div><div class="label">Laya Latency</div></div>
+      <div class="metric"><div class="value">READONLY</div><div class="label">Red Team Mode</div></div>
+      <div class="metric"><div class="value">Yjs</div><div class="label">AFFiNE Protocol</div></div>
+      <div class="metric"><div class="value">Keyring</div><div class="label">Nylas Auth</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Server Catalog</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Server</th><th>Purpose</th><th>Transport</th><th>Key Detail</th></tr></thead>
+        <tbody>
+          <tr><td><strong>AFFiNE</strong></td><td>Self-hosted workspace (v0.27.4)</td><td>WebSocket/Yjs</td><td>No GraphQL <code>createDocument</code>; workspace IDs are UUIDs; build directory is not persistent</td></tr>
+          <tr><td><strong>Laya</strong></td><td>Local GPU reflex layer</td><td>stdio</td><td>LFM2.5-1.2B-Thinking, 32-40ms, tools: <code>check_safety</code>, <code>route_tool</code>, <code>score_response</code></td></tr>
+          <tr><td><strong>Nylas</strong></td><td>Email/Calendar/Contacts</td><td>stdio</td><td>38 tools, keyring auth, tool prefix <code>mcp__nylas__*</code></td></tr>
+          <tr><td><strong>Red Team Agent</strong></td><td>NASimEmu-based RL agent</td><td>stdio</td><td><strong>READONLY mode</strong>, scanning/enumeration/vuln assessment/lateral movement simulation</td></tr>
+          <tr><td><strong>Stalwart Mail</strong></td><td>Local email server</td><td>stdio</td><td>IMAP 993 / SMTP 587 STARTTLS, app password from env</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>1. AFFiNE MCP Server</h2>
+    <dl class="def-list">
+      <div class="def-row">
+        <dt>Purpose</dt>
+        <dd>Self-hosted AFFiNE workspace integration (v0.27.4), connecting to the local instance over WebSocket/Yjs.</dd>
+      </div>
+      <div class="def-row">
+        <dt>What it does</dt>
+        <dd>
+          <ul>
+            <li>Document operations over WebSocket/Yjs; there is no GraphQL <code>createDocument</code> mutation.</li>
+            <li>Workspace IDs are UUIDs and differ from the desktop app's local IDs.</li>
+            <li>Documents land in the <code>workspaceId</code> you pass, so a created doc can look missing in another UI view.</li>
+          </ul>
+        </dd>
+      </div>
+      <div class="def-row">
+        <dt>Key gotchas</dt>
+        <dd>
+          <ul>
+            <li>MCP doc-creation tools often do not load from the MCP config in-session.</li>
+            <li>Workaround: load the compiled modules directly from the build output with a <code>node -e require(...)</code> call.</li>
+            <li>The build directory is not persistent; rebuild it if it is missing.</li>
+          </ul>
+        </dd>
+      </div>
+      <div class="def-row">
+        <dt>Launch</dt>
+        <dd>Compiled entry point: <code>node dist/index.js</code>. The exact path is in the server runbook.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>2. Laya MCP Server</h2>
+    <dl class="def-list">
+      <div class="def-row">
+        <dt>Purpose</dt>
+        <dd>Local GPU-accelerated inference reflex layer for Hermes. Runs the LFM2.5-1.2B-Thinking model locally on GPU with 32-40ms latency.</dd>
+      </div>
+      <div class="def-row">
+        <dt>What it does</dt>
+        <dd>Provides three core tools via MCP:</dd>
+      </div>
+      <div class="def-row">
+        <dt>Tools</dt>
+        <dd>
+          <ul>
+            <li><code>check_safety</code>: pre-execution safety validation for bash commands</li>
+            <li><code>route_tool</code>: intelligent tool selection (ignores if confidence is below 0.6)</li>
+            <li><code>score_response</code>: post-draft quality assessment</li>
+          </ul>
+        </dd>
+      </div>
+      <div class="def-row">
+        <dt>Limitations</dt>
+        <dd>
+          <ul>
+            <li>Weak zero-shot performance (0.362 baseline)</li>
+            <li>Degrades with 50+ tool options</li>
+            <li>512-token context window</li>
+          </ul>
+        </dd>
+      </div>
+      <div class="def-row">
+        <dt>Launch / Config</dt>
+        <dd><code>python -m laya_mcp</code>, configured in the MCP config as <code>mcp_servers.laya</code>.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>3. Nylas MCP Server</h2>
+    <dl class="def-list">
+      <div class="def-row">
+        <dt>Purpose</dt>
+        <dd>Email, calendar, and contacts integration through the Nylas hosted API.</dd>
+      </div>
+      <div class="def-row">
+        <dt>What it does</dt>
+        <dd>
+          <ul>
+            <li>Exposes 38 tools for email/calendar/contacts operations.</li>
+            <li>Credentials are stored in the system keyring and work under Hermes's filtered MCP environment.</li>
+            <li>Tools are prefixed <code>mcp__nylas__*</code>.</li>
+            <li>Operations include send/receive email, calendar management, contact sync, and event creation.</li>
+          </ul>
+        </dd>
+      </div>
+      <div class="def-row">
+        <dt>Key details</dt>
+        <dd>
+          <ul>
+            <li>Hosted cloud service, not local-first.</li>
+            <li>No env block is needed in the MCP config; keyring authentication works automatically.</li>
+            <li>Run via <code>nylas mcp serve</code>.</li>
+          </ul>
+        </dd>
+      </div>
+      <div class="def-row">
+        <dt>Launch</dt>
+        <dd><code>nylas mcp serve</code>.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>4. Red Team Agent MCP Server</h2>
+    <dl class="def-list">
+      <div class="def-row">
+        <dt>Purpose</dt>
+        <dd>Red team operations and adversary emulation through a NASimEmu-based agent that wraps the RL-powered AI Red Team Agent.</dd>
+      </div>
+      <div class="def-row">
+        <dt>What it does</dt>
+        <dd>
+          <ul>
+            <li>Runs in <strong>READONLY mode</strong> (<code>REDTEAM_MODE=READONLY</code>, <code>TRAINING_ALLOWED=false</code>).</li>
+            <li>Tools cover network scanning and enumeration, vulnerability assessment, lateral movement simulation, privilege escalation testing, and post-exploitation enumeration.</li>
+            <li>Connect timeout: 45s.</li>
+          </ul>
+        </dd>
+      </div>
+      <div class="def-row">
+        <dt>Location / Environment</dt>
+        <dd>The wrapper script and Python environment live in the server repository. Exact paths are documented in the server runbook.</dd>
+      </div>
+      <div class="def-row">
+        <dt>Launch</dt>
+        <dd>Run the wrapper from the server repository with READONLY mode enabled. The exact command is in the server runbook.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>5. Stalwart Mail MCP Server</h2>
+    <dl class="def-list">
+      <div class="def-row">
+        <dt>Purpose</dt>
+        <dd>Local email server integration for the selfhosted-mail project.</dd>
+      </div>
+      <div class="def-row">
+        <dt>What it does</dt>
+        <dd>
+          <ul>
+            <li>Connects to the Stalwart mail server (IMAP/SMTP) through <code>mcp-email-server</code>.</li>
+            <li>Account: <code>agent@example.com</code> (full name: "Mail Agent").</li>
+            <li>IMAP: <code>127.0.0.1:993</code>; SMTP: <code>127.0.0.1:587</code> (STARTTLS).</li>
+            <li>Tools: <code>list_mailboxes</code>, <code>search_emails</code>, <code>read_email</code>, <code>send_email</code>, <code>move_email</code>, <code>mark_read</code>, <code>mark_unread</code>.</li>
+            <li>Resources and prompts are disabled.</li>
+          </ul>
+        </dd>
+      </div>
+      <div class="def-row">
+        <dt>Project context</dt>
+        <dd>
+          <ul>
+            <li>Project: <code>selfhosted-mail</code>.</li>
+            <li>Stack: Stalwart + Roundcube + imapsync.</li>
+            <li>Free providers: Gmail/Outlook/Zoho.</li>
+            <li>Stalwart admin runs on port 8090.</li>
+            <li>Domain is managed through duckdns.org.</li>
+            <li>Inbound: imapsync pulls INBOX every 60s.</li>
+            <li>Outbound: Stalwart smart host relays through provider SMTP (587 STARTTLS).</li>
+            <li>The Hermes MCP client uses an app password from the Hermes environment (<code>${STALWART_AGENT_APP_PASSWORD}</code>).</li>
+          </ul>
+        </dd>
+      </div>
+      <div class="def-row">
+        <dt>Launch</dt>
+        <dd><code>uvx mcp-email-server@latest stdio</code>, marked <code>trust: "untrusted"</code>.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>AI Agent Tooling</h2>
+    <p style="color: var(--muted); line-height: 1.7; margin-bottom: 1.5rem;">These MCP servers are integrated into the Hermes Agent runtime, but the broader toolchain includes multiple AI agent frameworks and harnesses. The table shows how they relate to the MCP ecosystem.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Agent/Harness</th><th>Type</th><th>Role</th><th>MCP Integration</th></tr></thead>
+        <tbody>
+          <tr><td>Claude Code</td><td>Terminal AI coding agent (Anthropic)</td><td>Multi-file code generation, refactoring, debugging, documentation</td><td>MCP tool access for filesystem, shell, web</td></tr>
+          <tr><td>Hermes Agent</td><td>Agent runtime / orchestration layer</td><td>MCP server management, cron scheduling, tool routing (Laya), persistent memory, long-lived agents</td><td><strong>Primary host</strong>: manages 5 MCP servers through the MCP config</td></tr>
+          <tr><td>DeepSeek Harness</td><td>Open-source AI agent harness</td><td>Autonomous task execution, code generation, multi-step reasoning, tool-calling loops</td><td>Configurable model backends; can consume MCP tools</td></tr>
+          <tr><td>OpenCode</td><td>Open-source terminal AI coding assistant</td><td>Code navigation, automated refactoring, test generation, repo-level operations</td><td>Tool-based file/shell access; optional MCP integration</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Configuration Reference</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Server</th><th>Config Key</th><th>Auth Method</th><th>Launch Command</th></tr></thead>
+        <tbody>
+          <tr><td>AFFiNE</td><td><code>mcp_servers.affine</code></td><td>Admin auth (local config)</td><td><code>node dist/index.js</code></td></tr>
+          <tr><td>Laya</td><td><code>mcp_servers.laya</code></td><td>Local GPU (no auth)</td><td><code>python -m laya_mcp</code></td></tr>
+          <tr><td>Nylas</td><td><code>mcp_servers.nylas</code></td><td>System keyring</td><td><code>nylas mcp serve</code></td></tr>
+          <tr><td>Red Team Agent</td><td><code>mcp_servers.redteam</code></td><td>READONLY env vars</td><td>Wrapper script (see runbook)</td></tr>
+          <tr><td>Stalwart Mail</td><td><code>mcp_servers.stalwart</code></td><td>App password (env <code>${STALWART_AGENT_APP_PASSWORD}</code>)</td><td><code>uvx mcp-email-server@latest stdio</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Integration Notes</h2>
+    <ul>
+      <li>All servers are config-driven through the MCP config as <code>mcp_servers.*</code> entries.</li>
+      <li>Credentials (Nylas keyring, Stalwart app password) are never hardcoded in config.</li>
+      <li>AFFiNE and Laya use local processes (no network auth); Nylas uses keyring; Red Team uses env-based READONLY mode.</li>
+      <li>Each server has a runbook documenting commands, gotchas, and auth.</li>
+      <li><strong>MCP Gotchas:</strong> tool names are prefixed (e.g., <code>mcp__nylas__*</code>); keyring works under Hermes's filtered MCP environment (no env block needed).</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Verified on 2026-12-16. Source: server runbooks and the local MCP config.</p>
+  </footer>
+</main>
+<script>
+(function () {
+  var toc = document.getElementById('toc');
+  if (!toc) return;
+  var headings = document.querySelectorAll('main h2');
+  if (!headings.length) return;
+  Array.prototype.forEach.call(headings, function (h, i) {
+    if (!h.id) h.id = 'section-' + (i + 1);
+    var a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent;
+    a.style.fontSize = '0.82rem';
+    a.style.color = '#3f3c35';
+    a.style.textDecoration = 'none';
+    a.style.padding = '0.3rem 0.7rem';
+    a.style.border = '1px solid #e2ddce';
+    a.style.borderRadius = '4px';
+    a.style.background = '#fbf9f3';
+    a.addEventListener('mouseenter', function () { a.style.color = '#1d1b17'; a.style.borderColor = '#b4502e'; });
+    a.addEventListener('mouseleave', function () { a.style.color = '#3f3c35'; a.style.borderColor = '#e2ddce'; });
+    toc.appendChild(a);
+  });
+})();
+</script>
+</body>
+</html>

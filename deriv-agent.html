@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="FX trading system: a 21-agent pipeline, 13-stage decision funnel, and paper trading with live execution disabled.">
+<meta name="theme-color" content="#f6f3eb">
+<meta property="og:title" content="Titus Kibet | AI Internal Tools &amp; Automation">
+<meta property="og:description" content="Internal automations, multi-agent systems, MCP servers, and dashboards.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+<title>FX Trading System | Titus Kibet Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header class="site-header">
+<div class="header-inner">
+<div class="site-title">Titus Kibet <span>Portfolio</span></div>
+<nav class="nav">
+<a href="index.html">Home</a>
+<a href="deriv-fleet.html">Deriv Fleet</a>
+<a href="afropredict.html">AfroPredict</a>
+<a href="deriv-agent.html" class="active">deriv_agent v2</a>
+<a href="osint-center.html">OSINT Center</a>
+<a href="mcp-servers.html">MCP Servers</a>
+<a href="n8n-library.html">n8n Library</a>
+</nav>
+</div>
+</header>
+
+<main class="container">
+<a href="index.html" class="back-link">← Back to Portfolio</a>
+
+<header class="page-header">
+<h1>FX Trading System</h1>
+<p class="subtitle">Event-driven quantitative trading: 21-agent adversarial pipeline, 13-stage decision funnel, paper trading on OANDA</p>
+<div class="meta">
+<span> <strong>Status:</strong> Paper trading (live disabled by design)</span>
+<span> <strong>Root:</strong> project folder</span>
+<span> <strong>Stack:</strong> Python 3.12, FastAPI, SQLAlchemy async, Typer, Celery, PostgreSQL 16, Redis 7, ClickHouse 24, Next.js</span>
+<span> <strong>Deployment:</strong> systemd (3 long-running + 27 timers), Docker Compose (8 services), K8s manifests (authored, not applied)</span>
+</div>
+</header>
+
+<nav id="toc" aria-label="On this page"></nav>
+
+<section>
+<h2>Executive Summary</h2>
+<p style="color: var(--muted); line-height: 1.7;">deriv_agent v2 is a <strong>full-stack quantitative trading platform</strong> built for FX (EUR/USD, GBP/USD, etc.) on OANDA paper account. It runs a <strong>21-agent adversarial debate pipeline</strong> across a 13-stage decision funnel, with signal generation, portfolio construction (Black-Litterman / risk parity), risk management, compliance, execution, monitoring, audit, learning, and research. Live execution is deliberately disabled: the system is a research and paper-trading artifact. Data: <code>signal_outcomes</code> (2.4M rows), <code>audit_log</code> (1.2M), <code>signals</code> (300K), <code>trade_outcomes</code> (1,900). Only 14 foreign keys exist (legacy chain). Gate funnel: 0.23% signal acceptance rate.</p>
+
+<div class="metrics">
+<div class="metric"><div class="value">21</div><div class="label">Agents</div></div>
+<div class="metric"><div class="value">13</div><div class="label">Pipeline Stages</div></div>
+<div class="metric"><div class="value">300K</div><div class="label">Signals / 30d</div></div>
+<div class="metric"><div class="value">0.23%</div><div class="label">Acceptance Rate</div></div>
+<div class="metric"><div class="value">30</div><div class="label">Systemd Units</div></div>
+<div class="metric"><div class="value">30</div><div class="label">Data Tables</div></div>
+</div>
+</section>
+
+<section>
+<h2>Architecture</h2>
+<pre class="pipeline"><span class="stage">Trigger (Webhook / API / Schedule)</span>
+ <span class="arrow">↓</span>
+<span class="stage">Signal Generation (21 agents, Tier 1-3)</span>
+ <span class="arrow">↓</span>
+<span class="gate"><span class="stage">Adversarial Debate</span> (experts + challenger)</span>
+ <span class="arrow">↓</span>
+<span class="gate"><span class="stage">Gates</span>: Greeks → Microstructure → Portfolio → Risk → Cost</span>
+ <span class="arrow">↓</span>
+<span class="gate"><span class="stage">RSI Live Trade</span> (filter)</span>
+ <span class="arrow">↓</span>
+<span class="gate"><span class="stage">Approval / Compliance</span></span>
+ <span class="arrow">↓</span>
+<span class="gate"><span class="stage">Execution</span> (OANDA paper, bracket orders)</span>
+ <span class="arrow">↓</span>
+<span class="stage">Monitoring → Audit → Memory (recursive)</span>
+ <span class="arrow">↓</span>
+<span class="stage">Completed / Rejected / Error</span> (terminal states)</pre>
+</section>
+
+<section id="pipeline">
+<h2>Decision Pipeline (13 Stages)</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>#</th><th>Stage</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>INITIATED</strong></td><td>Pipeline starts; signal validated; prerequisites checked.</td></tr>
+<tr><td>2</td><td><strong>DEBATE</strong></td><td>Multiple agents (signal, alternative data, regime) argue for/against the trade. Adversarial debate produces consensus + dissent.</td></tr>
+<tr><td>3</td><td><strong>GREEKS</strong></td><td>Options/futures greeks computed (delta, gamma, theta, vega, rho).</td></tr>
+<tr><td>4</td><td><strong>MICROSTRUCTURE</strong></td><td>Order book depth, spread, slippage, volatility surface checks.</td></tr>
+<tr><td>5</td><td><strong>PORTFOLIO</strong></td><td>Black-Litterman / risk parity portfolio construction.</td></tr>
+<tr><td>6</td><td><strong>RISK</strong></td><td>Position sizing, drawdown limits, correlation checks, kill switch.</td></tr>
+<tr><td>7</td><td><strong>COST_ANALYSIS</strong></td><td>Transaction costs, slippage estimation, net expectancy.</td></tr>
+<tr><td>8</td><td><strong>RSI_LIVE_TRADE</strong></td><td>RSI-based live trade filter (defined, unregistered: dead code).</td></tr>
+<tr><td>9</td><td><strong>APPROVAL</strong></td><td>Human or automated approval gate.</td></tr>
+<tr><td>10</td><td><strong>COMPLIANCE</strong></td><td>Regulatory/compliance checks.</td></tr>
+<tr><td>11</td><td><strong>EXECUTION</strong></td><td>OANDA REST execution (paper), bracket orders (OCO/OCO-like).</td></tr>
+<tr><td>12</td><td><strong>MONITORING</strong></td><td>Position monitoring, stop-loss, take-profit, P&L tracking.</td></tr>
+<tr><td>13</td><td><strong>AUDIT → MEMORY</strong></td><td>Audit log write + recursive self-improvement memory. Terminal states: <strong>COMPLETED / REJECTED / ERROR</strong>.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="pipeline"><span class="stage">INITIATED</span> <span class="arrow">→</span> <span class="gate">DEBATE</span> <span class="arrow">→</span> <span class="gate">GREEKS</span> <span class="arrow">→</span> <span class="gate">MICROSTRUCTURE</span> <span class="arrow">→</span> <span class="gate">PORTFOLIO</span> <span class="arrow">→</span> <span class="gate">RISK</span>
+<span class="arrow">→</span> <span class="gate">COST_ANALYSIS</span> <span class="arrow">→</span> <span class="gate">RSI_LIVE_TRADE</span> <span class="arrow">→</span> <span class="gate">APPROVAL</span> <span class="arrow">→</span> <span class="gate">COMPLIANCE</span>
+<span class="arrow">→</span> <span class="gate">EXECUTION</span> <span class="arrow">→</span> <span class="stage">MONITORING</span> <span class="arrow">→</span> <span class="stage">AUDIT</span> <span class="arrow">→</span> <span class="stage">MEMORY</span> <span class="arrow">→</span> <span class="stage">COMPLETED</span> / <span class="stage">REJECTED</span> / <span class="stage">ERROR</span></div>
+</section>
+
+<section id="gate-funnel">
+<h2>Gate Funnel (30 Days Measured)</h2>
+<p>300,000 signals over 30 days. Every signal reaches exactly one terminal reason.</p>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Terminal Reason</th><th>Count</th><th>Share</th><th>Gate</th></tr></thead>
+<tbody>
+<tr><td>execution_gate</td><td>138,901</td><td>46.18%</td><td>Execution (cost/slippage gate)</td></tr>
+<tr><td>debate_throttled</td><td>107,473</td><td>35.73%</td><td>Debate (rate limit / cooldown)</td></tr>
+<tr><td>cost_gate</td><td>14,525</td><td>4.83%</td><td>Cost analysis (net expectancy < 0)</td></tr>
+<tr><td>debate_confidence_below_threshold</td><td>14,269</td><td>4.74%</td><td>Debate (confidence < 0.6)</td></tr>
+<tr><td>debate_judge_recommended_hold</td><td>10,695</td><td>3.56%</td><td>Debate (judge: hold)</td></tr>
+<tr style="font-weight: 600; background: var(--surface);"><td><strong>ACCEPTED</strong></td><td><strong>677</strong></td><td><strong>0.23%</strong></td><td>All gates passed</td></tr>
+<tr><td>risk_gate</td><td>40</td><td>0.01%</td><td>Risk (drawdown/leverage)</td></tr>
+<tr><td>portfolio_gate</td><td>16</td><td>0.01%</td><td>Portfolio (concentration/limits)</td></tr>
+</tbody>
+</table>
+</div>
+
+<p style="color: var(--muted); font-style: italic; margin-top: 1rem;">Interpretation: the pipeline is extremely conservative. 99.77% of signals are rejected at some gate: execution_gate (46.18%) is the largest single filter, followed by debate throttling (35.73%). This is expected for a research system: it prioritizes precision over recall.</p>
+</section>
+
+<section id="agents">
+<h2>Agent Layer (21 Agents, Static Registration)</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Tier</th><th>Count</th><th>Agents</th></tr></thead>
+<tbody>
+<tr><td>Tier 1 (Hard Gates)</td><td>11</td><td>data_quality, debate, portfolio, risk, cost_analysis, compliance, execution, monitoring, audit, backtesting, research</td></tr>
+<tr><td>Tier 2 (Enrichment)</td><td>5</td><td>signal, alternative_data, regime, greeks, microstructure</td></tr>
+<tr><td>Tier 3 (Advisory)</td><td>1</td><td>rsi_live_trade (defined, <strong>unregistered: dead code</strong>)</td></tr>
+<tr><td>Learning</td><td>4</td><td>memory, meta_learning, online_learning, rsi (recursive self-improvement)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Agent Descriptions</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Agent</th><th>Tier</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>data_quality</code></td><td>1</td><td>Validates incoming market data (gaps, outliers, timestamps).</td></tr>
+<tr><td><code>debate</code></td><td>1</td><td>Runs adversarial multi-agent debate; produces consensus + dissent.</td></tr>
+<tr><td><code>portfolio</code></td><td>1</td><td>Portfolio construction (Black-Litterman / risk parity).</td></tr>
+<tr><td><code>risk</code></td><td>1</td><td>Risk management: sizing, limits, drawdown, kill switch.</td></tr>
+<tr><td><code>cost_analysis</code></td><td>1</td><td>Transaction cost, slippage, net expectancy estimation.</td></tr>
+<tr><td><code>compliance</code></td><td>1</td><td>Regulatory/compliance checks.</td></tr>
+<tr><td><code>execution</code></td><td>1</td><td>Order routing to OANDA (paper).</td></tr>
+<tr><td><code>monitoring</code></td><td>1</td><td>Position monitoring, stop-loss, take-profit, P&L.</td></tr>
+<tr><td><code>audit</code></td><td>1</td><td>Audit log writing (append-only).</td></tr>
+<tr><td><code>backtesting</code></td><td>1</td><td>Historical backtesting.</td></tr>
+<tr><td><code>research</code></td><td>1</td><td>Research agent (hypothesis generation).</td></tr>
+<tr><td><code>signal</code></td><td>2</td><td>Signal generation (feature-based).</td></tr>
+<tr><td><code>alternative_data</code></td><td>2</td><td>Alternative data ingestion/analysis.</td></tr>
+<tr><td><code>regime</code></td><td>2</td><td>Market regime detection (volatility, trend).</td></tr>
+<tr><td><code>greeks</code></td><td>2</td><td>Greeks computation (delta, gamma, theta, vega, rho).</td></tr>
+<tr><td><code>microstructure</code></td><td>2</td><td>Order book depth, spread, slippage analysis.</td></tr>
+<tr><td><code>rsi_live_trade</code></td><td>3</td><td>RSI-based live trade filter (<strong>defined, unregistered</strong>).</td></tr>
+<tr><td><code>memory</code></td><td>Learning</td><td>Recursive self-improvement memory.</td></tr>
+<tr><td><code>meta_learning</code></td><td>Learning</td><td>Meta-learning (learning to learn).</td></tr>
+<tr><td><code>online_learning</code></td><td>Learning</td><td>Online learning (incremental updates).</td></tr>
+<tr><td><code>rsi</code></td><td>Learning</td><td>RSI learning component.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Agent Registration Pattern</h3>
+<p>Agents are statically registered in the orchestrator config. <code>rsi_live_trade</code> is defined in code but absent from the registration list, so it never executes and is dead code (documented, not enforced).</p>
+</section>
+
+<section>
+<h2>Deployment (Actual vs. Described)</h2>
+
+<h3>7.1 systemd (Active)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Unit Type</th><th>Count</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Long-running services</td><td>3</td><td>backend, frontend, monitor</td></tr>
+<tr><td>Scheduled timers</td><td>27</td><td>analytics, reporting, backup, etc.</td></tr>
+</tbody>
+</table>
+</div>
+<p style="color: var(--muted);">All 30 units enabled and running. Backend serves API on its configured port; frontend serves Next.js; monitor provides dashboards.</p>
+
+<h3>7.2 Docker Compose (Defined, Not Fully Running)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Service</th><th>Port</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>PostgreSQL 16</td><td>15432 (host)</td><td><span class="status-ok"> Running</span></td></tr>
+<tr><td>Redis 7</td><td>16379 (host)</td><td><span class="status-ok"> Running</span></td></tr>
+<tr><td>ClickHouse 24</td><td>8123 (host)</td><td><span class="status-ok"> Running</span></td></tr>
+<tr><td>Backend (API)</td><td>configured</td><td><span class="status-warn">⏸ Runs via systemd</span></td></tr>
+<tr><td>Frontend (Next.js)</td><td>configured</td><td><span class="status-warn">⏸ Runs via systemd</span></td></tr>
+<tr><td>Monitor</td><td>configured</td><td><span class="status-warn">⏸ Runs via systemd</span></td></tr>
+<tr><td>Celery worker</td><td>n/a</td><td><span class="status-bad"> Defined only</span></td></tr>
+<tr><td>Other compose services</td><td>n/a</td><td><span class="status-bad"> Defined only</span></td></tr>
+</tbody>
+</table>
+</div>
+<p style="color: var(--muted);">Docker Compose defines 8 services, but only 3 data containers run (PostgreSQL :15432, Redis :16379, ClickHouse :8123). The app stack runs natively under systemd, not in Docker.</p>
+
+</section>
+
+<section id="data-model">
+<h2>Data Model (30 Tables)</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Table</th><th>Rows (measured)</th><th>Purpose</th><th>FKs</th></tr></thead>
+<tbody>
+<tr><td><code>signal_outcomes</code></td><td>2.4M</td><td>Forward outcomes (research substrate)</td><td>via <code>signals</code> convention</td></tr>
+<tr><td><code>audit_log</code></td><td>1.2M</td><td>Every pipeline event (append-only)</td><td>via <code>signals</code> convention</td></tr>
+<tr><td><code>market_data</code></td><td>425K</td><td>Tick/bar store</td><td>via <code>signals</code> convention</td></tr>
+<tr><td><code>signals</code></td><td>300K</td><td>Every signal + terminal reason</td><td>central anchor</td></tr>
+<tr><td><code>trade_outcomes</code></td><td>1,900</td><td>Realized trades, <code>pnl_basis</code> splits (paper/broker)</td><td>via <code>signals</code> convention</td></tr>
+<tr><td><code>strategies</code></td><td>empty</td><td>Strategy registry (legacy)</td><td>n/a</td></tr>
+<tr><td><code>hypotheses</code></td><td>empty</td><td>Hypothesis registry (legacy)</td><td>n/a</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>Constraint:</strong> Only 14 foreign keys exist across the schema: a legacy chain. <code>strategies</code> and <code>hypotheses</code> are empty. <code>signal_outcomes</code> and <code>trade_outcomes</code> join to <code>signals</code> by convention (application-level), not by declared FK.</p>
+</section>
+
+<section id="agent-tiers">
+<h2>Systemd Units (30 Total)</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Category</th><th>Count</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td>Long-running services</td><td>3</td><td>backend, frontend, monitor</td></tr>
+<tr><td>Timers (analytics)</td><td>~14</td><td>data pipeline, signal generation, backtesting</td></tr>
+<tr><td>Timers (reporting)</td><td>~13</td><td>daily report, weekly report, cache cleanup, health check</td></tr>
+</tbody>
+</table>
+</div>
+<p style="color: var(--muted);">All 30 units enabled and running. The timer-based architecture means analytics and reporting run on schedules without manual intervention.</p>
+</section>
+
+
+
+
+
+
+
+
+
+<footer>
+<p>Verified against running system on 2026-12-16. Source: <code>FX_TRADING_SYSTEM_MAP.md</code> in portfolio directory.</p>
+</footer>
+</main>
+<script>
+(function () {
+ var toc = document.getElementById('toc');
+ if (!toc) return;
+ var headings = document.querySelectorAll('main h2');
+ if (!headings.length) return;
+ Array.prototype.forEach.call(headings, function (h, i) {
+ if (!h.id) h.id = 'section-' + (i + 1);
+ var a = document.createElement('a');
+ a.href = '#' + h.id;
+ a.textContent = h.textContent;
+ a.style.fontSize = '0.82rem';
+ a.style.color = '#3f3c35';
+ a.style.textDecoration = 'none';
+ a.style.padding = '0.3rem 0.7rem';
+ a.style.border = '1px solid #e2ddce';
+ a.style.borderRadius = '4px';
+ a.style.background = '#fbf9f3';
+ a.addEventListener('mouseenter', function () { a.style.color = '#1d1b17'; a.style.borderColor = '#b4502e'; });
+ a.addEventListener('mouseleave', function () { a.style.color = '#3f3c35'; a.style.borderColor = '#e2ddce'; });
+ toc.appendChild(a);
+ });
+})();
+</script>
+</body>
+</html>

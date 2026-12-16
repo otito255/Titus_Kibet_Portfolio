@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f6f3eb">
+<meta property="og:title" content="Titus Kibet | AI Internal Tools &amp; Automation">
+<meta property="og:description" content="Internal automations, multi-agent systems, MCP servers, and dashboards.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+<title>Titus Kibet: AI internal tools &amp; automation</title>
+<meta name="description" content="Working internal tools: n8n automation library, MCP servers, agent systems, and dashboards. Shipped, documented, and runnable by your team.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-title" href="index.html">Titus Kibet</a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#work">Work</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#how">How I work</a>
+      <a href="#stack">Stack</a>
+      <a href="#agents">Agents</a>
+      <a class="nav-cta" href="#email-dialog" data-email-open>Email me</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow">AI internal tools &amp; automation</p>
+      <h1>I build the internal tools your team actually uses.</h1>
+      <p class="lede">Working automations, multi-agent systems, and dashboards, shipped and documented. You can run them, hand them to someone else, and know what happens when they break.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#work">See selected work</a>
+        <a class="btn btn-ghost" href="#email-dialog" data-email-open>Email me</a>
+      </div>
+      <p class="fact-line">80 documented workflows · 46 with AI · 5 MCP servers · 12-agent swarm · 21-agent pipeline · documented limits on every project</p>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">01 · Selected work</p>
+          <h2>What I have built</h2>
+        </div>
+        <p class="small muted">Live or fully documented. Each page has architecture, measured results, and operational limits.<br>
+          <a class="text-link" href="gallery.html">View screenshot gallery</a></p>
+      </div>
+
+      <article class="featured">
+        <div class="featured-copy">
+          <p class="eyebrow">Flagship · n8n automation library</p>
+          <h3>80 documented workflows, 46 with AI</h3>
+          <p class="muted">Business-system automations built on Claude, Gemini, and OpenAI/GPT-4o, with HubSpot, monday.com, Stripe, Slack, Gmail, Google Drive/Sheets, Typeform, Pipedrive, Shopify, Webflow, and more.</p>
+          <div class="tags" aria-label="Tools">
+            <span class="tag">n8n</span>
+            <span class="tag">Claude 3.5 Haiku</span>
+            <span class="tag">Gemini</span>
+            <span class="tag">GPT-4o</span>
+            <span class="tag">HubSpot</span>
+            <span class="tag">monday.com</span>
+            <span class="tag">Stripe</span>
+            <span class="tag">Slack</span>
+            <span class="tag">Gmail</span>
+            <span class="tag">Google Drive</span>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="n8n-library.html">Open the library</a>
+            <a class="btn btn-ghost" href="n8n-library.html#categories">Browse categories</a>
+          </div>
+        </div>
+        <div class="featured-visual">
+          <svg viewBox="0 0 540 360" role="img" aria-labelledby="diagram-title diagram-desc">
+            <title id="diagram-title">Stripe invoice to HubSpot deal to Slack notification workflow</title>
+            <desc id="diagram-desc">A four-node workflow: Stripe invoice paid triggers a HubSpot deal update, which notifies the team in Slack and logs the invoice to a Google Sheet.</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#a89f8d"></path>
+              </marker>
+            </defs>
+            <rect x="18" y="34" width="160" height="62" rx="6" fill="#fffdf8" stroke="#d8d1c2"></rect>
+            <text x="34" y="60" font-family="Inter, sans-serif" font-size="11" fill="#7d786d">TRIGGER</text>
+            <text x="34" y="82" font-family="Inter, sans-serif" font-size="14" font-weight="500" fill="#1d1b17">Stripe invoice paid</text>
+
+            <rect x="208" y="34" width="172" height="62" rx="6" fill="#fffdf8" stroke="#d8d1c2"></rect>
+            <text x="224" y="60" font-family="Inter, sans-serif" font-size="11" fill="#7d786d">ACTION</text>
+            <text x="224" y="82" font-family="Inter, sans-serif" font-size="14" font-weight="500" fill="#1d1b17">Update HubSpot deal</text>
+
+            <rect x="400" y="34" width="130" height="62" rx="6" fill="#fffdf8" stroke="#d8d1c2"></rect>
+            <text x="416" y="60" font-family="Inter, sans-serif" font-size="11" fill="#7d786d">ACTION</text>
+            <text x="416" y="82" font-family="Inter, sans-serif" font-size="14" font-weight="500" fill="#1d1b17">Notify in Slack</text>
+
+            <rect x="208" y="232" width="172" height="62" rx="6" fill="#fffdf8" stroke="#d8d1c2"></rect>
+            <text x="224" y="258" font-family="Inter, sans-serif" font-size="11" fill="#7d786d">ACTION</text>
+            <text x="224" y="280" font-family="Inter, sans-serif" font-size="14" font-weight="500" fill="#1d1b17">Log to Google Sheet</text>
+
+            <line x1="180" y1="65" x2="204" y2="65" stroke="#a89f8d" stroke-width="1.5" marker-end="url(#arrow)"></line>
+            <line x1="382" y1="65" x2="396" y2="65" stroke="#a89f8d" stroke-width="1.5" marker-end="url(#arrow)"></line>
+            <line x1="294" y1="98" x2="294" y2="228" stroke="#a89f8d" stroke-width="1.5" marker-end="url(#arrow)"></line>
+            <line x1="240" y1="98" x2="240" y2="228" stroke="#a89f8d" stroke-width="1.5" marker-end="url(#arrow)"></line>
+            <text x="306" y="170" font-family="Inter, sans-serif" font-size="11" fill="#7d786d">also log</text>
+          </svg>
+          <p class="figcap">One pattern from the library: invoice paid → deal update → team notify → record.</p>
+        </div>
+      </article>
+
+      <div class="work-rows">
+        <a class="work-row" href="mcp-servers.html">
+          <span class="row-index">02</span>
+          <span class="row-main">
+            <span class="row-title">MCP Server Ecosystem</span>
+            <span class="row-desc">Five servers with documented launch commands, auth, and gotchas: AFFiNE, Laya, Nylas (38 tools), Red Team Agent (READONLY), and Stalwart Mail.</span>
+          </span>
+          <span class="row-meta">MCP · Python · Keyring</span>
+          <svg class="row-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+
+        <a class="work-row" href="osint-center.html">
+          <span class="row-index">03</span>
+          <span class="row-main">
+            <span class="row-title">OSINT Operation Center</span>
+            <span class="row-desc">Twelve independent agents with a shared memory layer, a FastAPI/HTMX dashboard, and one LLM router. Each agent exposes the same health, scan, and activity API.</span>
+          </span>
+          <span class="row-meta">Python · FastAPI · HTMX</span>
+          <svg class="row-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+
+        <a class="work-row" href="deriv-agent.html">
+          <span class="row-index">04</span>
+          <span class="row-main">
+            <span class="row-title">deriv_agent v2</span>
+            <span class="row-desc">A 21-agent pipeline with a 13-stage decision funnel, per-call token accounting, and hard cost gates. Paper trading only; live execution is disabled.</span>
+          </span>
+          <span class="row-meta">Python · FastAPI · PostgreSQL</span>
+          <svg class="row-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+
+        <a class="work-row" href="afropredict.html">
+          <span class="row-index">05</span>
+          <span class="row-main">
+            <span class="row-title">AfroPredict</span>
+            <span class="row-desc">An eight-league sports analytics SaaS: ensemble models, live odds, EV/Kelly staking, four subscription tiers, and M-Pesa payments.</span>
+          </span>
+          <span class="row-meta">React · FastAPI · Supabase</span>
+          <svg class="row-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+
+        <a class="work-row" href="deriv-fleet.html">
+          <span class="row-index">06</span>
+          <span class="row-main">
+            <span class="row-title">Deriv Digital Options Bot</span>
+            <span class="row-desc">An eight-bot fleet with a risk engine, SSE board, and cron watchdog. The measured verdict: no family has positive edge, so the work stopped there.</span>
+          </span>
+          <span class="row-meta">Python · systemd · Docker</span>
+          <svg class="row-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="capabilities">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">02 · Capabilities</p>
+          <h2>What I can take on</h2>
+        </div>
+      </div>
+      <dl class="def-list">
+        <div class="def-row">
+          <dt>Automation builds</dt>
+          <dd>Workflow libraries and one-off automations that connect business systems: form to CRM, invoice to notification, document to sheet, report to chat. Built with n8n, Claude, Gemini, and OpenAI models, with OAuth credentials, webhooks, and error handling.</dd>
+        </div>
+        <div class="def-row">
+          <dt>Agent systems</dt>
+          <dd>Multi-agent designs where each agent has a clear job and a shared memory or contract. That includes orchestration, tool-calling, model selection, and a final gate that decides whether a result is good enough to act on.</dd>
+        </div>
+        <div class="def-row">
+          <dt>MCP and connectors</dt>
+          <dd>Servers and connectors that let an agent use a real system safely: AFFiNE, Laya, Nylas, Red Team Agent, and Stalwart Mail. Each comes with a runbook, auth notes, and the failure cases that actually happen.</dd>
+        </div>
+        <div class="def-row">
+          <dt>Dashboards and reporting</dt>
+          <dd>FastAPI and React dashboards that pull live data and show the number the team needs. Subscription tiers, payment flows, cache invalidation, and operational alerts, with the known issues documented rather than hidden.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">03 · How I work</p>
+          <h2>Short loops, finished tools</h2>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="num">01</span>
+          <div>
+            <h3>Start from the manual process</h3>
+            <p>Ask what the team does today, how long it takes, and where it breaks. Then scope the smallest version that proves the idea, not the version that looks impressive in a deck.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="num">02</span>
+          <div>
+            <h3>Build the working version</h3>
+            <p>Wire the real data sources, use real credentials, and run it on real inputs. Ambiguity gets resolved in the tool, not in another meeting.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="num">03</span>
+          <div>
+            <h3>Ship the runbook, then refine</h3>
+            <p>Every tool comes with a one-page runbook: what it does, what it depends on, how to troubleshoot it, and where it can fail. Then use real usage to decide what to keep, change, or stop.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">04 · Tool stack</p>
+          <h2>What I use</h2>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Capability</th><th scope="col">Evidence</th><th scope="col">Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Claude API</td><td>21 workflows with Claude/Anthropic nodes</td><td>Claude 3.5 Haiku and chat models</td></tr>
+            <tr><td>Gemini API</td><td>14 workflows with Gemini chat models</td><td>RAG, YouTube, and web-query flows</td></tr>
+            <tr><td>OpenAI / GPT-4o</td><td>26 workflows with OpenAI/GPT nodes</td><td>Captions, research, and image analysis</td></tr>
+            <tr><td>n8n</td><td>80 documented workflows, 1,369 nodes</td><td>Primary automation platform</td></tr>
+            <tr><td>HubSpot / monday.com</td><td>3 HubSpot workflows, 4 monday.com workflows</td><td>OAuth2 credentials, item and deal updates</td></tr>
+            <tr><td>Gmail / Drive / Sheets / Docs</td><td>Gmail 16, Drive 55, Sheets 11, Docs 2 workflows</td><td>Attachments, OCR, RAG, backups</td></tr>
+            <tr><td>Stripe / Slack</td><td>Stripe 1, Slack 5 workflows</td><td>Payment to CRM to notification</td></tr>
+            <tr><td>Typeform / Pipedrive / Shopify / Webflow / Twilio / Onfleet / GitLab / Notion / Airtable / Supabase</td><td>1–3 workflows each</td><td>Forms, syncs, and webhooks</td></tr>
+            <tr><td>Python / JavaScript</td><td>FastAPI backends, React frontend, n8n Code nodes, Telegram bots</td><td>API auth, webhooks, rate limits, error handling</td></tr>
+            <tr><td>MCP</td><td>5 servers; Nylas exposes 38 tools</td><td>Connectors for maintainable integrations</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="agents">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">05 · AI agent tooling</p>
+          <h2>Tools I use to build</h2>
+        </div>
+      </div>
+      <dl class="agent-list">
+        <div class="agent-row">
+          <dt>Claude Code</dt>
+          <dd>Terminal-based agent for multi-file code changes, refactoring, debugging, and documentation, with MCP tool access.</dd>
+        </div>
+        <div class="agent-row">
+          <dt>Hermes Agent</dt>
+          <dd>My primary runtime: manages the five MCP servers, schedules cron jobs, routes tools through a local reflex layer, and keeps persistent memory.</dd>
+        </div>
+        <div class="agent-row">
+          <dt>DeepSeek Harness</dt>
+          <dd>Open-source harness for autonomous task execution, structured tool-calling loops, and multi-step reasoning.</dd>
+        </div>
+        <div class="agent-row">
+          <dt>OpenCode</dt>
+          <dd>Open-source terminal assistant for repository-wide navigation, refactoring, and test generation.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="contact-panel-wrap">
+    <div class="container">
+      <div class="contact-panel">
+        <p class="eyebrow">06 · Next step</p>
+        <h2>Send me the process that is costing the most hours.</h2>
+        <p>Tell me what happens today, who does it, and what happens when it goes wrong. I will reply with the smallest useful build, what it would save, and what it would take to run.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#email-dialog" data-email-open>Email me</a>
+          <a class="btn btn-ghost" href="https://wa.me/254700096614" target="_blank" rel="noopener" aria-label="Message Titus on WhatsApp at +254****6614">WhatsApp +254****6614</a>
+        </div>
+        <p class="contact-email">Direct email: <strong>tkibet325@gmail.com</strong></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>Titus Kibet · Portfolio · 2026</span>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="n8n-library.html">n8n</a>
+      <a href="mcp-servers.html">MCP</a>
+      <a href="osint-center.html">OSINT</a>
+      <a href="deriv-agent.html">deriv_agent</a>
+      <a href="afropredict.html">AfroPredict</a>
+      <a href="deriv-fleet.html">Deriv Fleet</a>
+      <a href="gallery.html">Gallery</a>
+    </nav>
+  </div>
+</footer>
+
+<dialog id="email-dialog" class="email-dialog" aria-labelledby="email-dialog-title">
+  <form method="dialog" class="email-dialog-close-form">
+    <button type="submit" class="email-dialog-close" aria-label="Close email dialog">&times;</button>
+  </form>
+  <div class="email-dialog-body">
+    <p class="email-address" id="email-address">tkibet325@gmail.com</p>
+    <p class="eyebrow">Email</p>
+    <h2 id="email-dialog-title">Send me a message</h2>
+    <p class="email-dialog-note">Copy the address below to send an email.</p>
+    <div class="email-dialog-actions">
+      <button type="button" class="btn btn-primary" id="email-copy">Copy email</button>
+    </div>
+    <p class="email-dialog-status" id="email-status" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  var dialog = document.getElementById('email-dialog');
+  if (!dialog) return;
+  var openers = document.querySelectorAll('[data-email-open]');
+  var copy = document.getElementById('email-copy');
+  var status = document.getElementById('email-status');
+  var address = document.getElementById('email-address').textContent.trim();
+
+  function openDialog(event) {
+    event.preventDefault();
+    if (typeof dialog.showModal === 'function') {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+    }
+  }
+
+  Array.prototype.forEach.call(openers, function (btn) {
+    btn.addEventListener('click', openDialog);
+  });
+
+  if (copy) {
+    copy.addEventListener('click', function () {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(address).then(function () {
+          status.textContent = 'Email copied to clipboard.';
+        }).catch(function () {
+          status.textContent = 'Copy failed. Email: ' + address;
+        });
+      } else {
+        status.textContent = 'Email: ' + address;
+      }
+    });
+  }
+
+  dialog.addEventListener('click', function (event) {
+    if (event.target === dialog) dialog.close();
+  });
+})();
+</script>
+</body>
+</html>

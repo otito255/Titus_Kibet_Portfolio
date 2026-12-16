@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Deriv Digital Options fleet: an eight-bot system with a risk engine, SSE board, and cron watchdog.">
+<meta name="theme-color" content="#f6f3eb">
+<meta property="og:title" content="Titus Kibet | AI Internal Tools &amp; Automation">
+<meta property="og:description" content="Internal automations, multi-agent systems, MCP servers, and dashboards.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+<title>Deriv Digital Options Bot: Gen-2 Fleet | Titus Kibet Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header class="site-header">
+<div class="header-inner">
+<div class="site-title">Titus Kibet <span>Portfolio</span></div>
+<nav class="nav">
+<a href="index.html">Home</a>
+<a href="deriv-fleet.html" class="active">Deriv Fleet</a>
+<a href="afropredict.html">AfroPredict</a>
+<a href="deriv-agent.html">deriv_agent v2</a>
+<a href="osint-center.html">OSINT Center</a>
+<a href="mcp-servers.html">MCP Servers</a>
+<a href="n8n-library.html">n8n Library</a>
+</nav>
+</div>
+</header>
+
+<main class="container">
+<a href="index.html" class="back-link">← Back to Portfolio</a>
+
+<header class="page-header">
+<h1>Deriv Digital Options Bot: Gen-2 Fleet</h1>
+<p class="subtitle">Live supervised fleet of 8 contract-family bots with risk engine, SSE board, and cron watchdog</p>
+<div class="meta">
+<span> <strong>Status:</strong> Live (2d10h uptime)</span>
+<span> <strong>Root:</strong> project folder</span>
+<span> <strong>Stack:</strong> Python 3.12, FastAPI, WebSocket, SQLite, cron</span>
+<span> <strong>Account:</strong> DOT94820232 (demo)</span>
+</div>
+</header>
+
+<nav id="toc" aria-label="On this page"></nav>
+
+<section>
+<h2>Executive Summary</h2>
+<p style="color: var(--muted); line-height: 1.7;">The Gen-2 fleet is the <strong>live production system</strong>: 8 parallel family bots under one supervisor, a FastAPI/SSE board, and a cron-driven watchdog. It shares a data layer with the retired Gen-1 four-bot stack and an offline research platform. The standing verdict (measured 2026-12-16): <strong>no family has a positive edge</strong>. Every quoted contract trades at fair value minus the platform spread. The system exists to hold the rate of loss steady and to observe behaviour, not to profit.</p>
+
+<div class="metrics">
+<div class="metric"><div class="value">8</div><div class="label">Family Bots</div></div>
+<div class="metric"><div class="value">952/572</div><div class="label">Total W/L</div></div>
+<div class="metric"><div class="value">-$23.01</div><div class="label">Fleet Net P&L</div></div>
+<div class="metric"><div class="value">99.9%</div><div class="label">Uptime (cron watchdog)</div></div>
+<div class="metric"><div class="value">$0.35</div><div class="label">Fixed Stake</div></div>
+<div class="metric"><div class="value">600s</div><div class="label">Entry Gap</div></div>
+</div>
+</section>
+
+<section>
+<h2>Live Runtime Topology</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>PID</th><th>Age</th><th>Command</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td>2862</td><td>2d10h</td><td><code>venv/bin/python scripts/aggregate_dashboard.py --port 8095</code></td><td>Gen-1 read-only aggregate dashboard</td></tr>
+<tr><td>~22227</td><td>2d10h</td><td><code>python -u scripts/run_family_fleet.py</code></td><td><strong>Supervisor</strong> for 8 family bots</td></tr>
+<tr><td>~22249</td><td>2d10h</td><td><code>python -u scripts/family_board.py --host 127.0.0.1 --port 8093</code></td><td><strong>Family Board</strong> (HTTP + SSE)</td></tr>
+<tr><td>8 children</td><td>varied</td><td><code>python -u scripts/run_family_bot.py --family &lt;fam&gt; ...</code></td><td>One bot per contract family</td></tr>
+</tbody>
+</table>
+</div>
+
+<p style="color: var(--muted); margin-top: 0.5rem;"><strong>Listening ports:</strong> <code>8093</code> family board, <code>8095</code> Gen-1 aggregate dashboard. (<code>:8090</code> is unrelated.)</p>
+
+<h3>Cron Schedule</h3>
+<pre class="code-block">*/5 * * * * scripts/fleet_watchdog.sh
+5 3,4,5 13 12 * venv/bin/python scripts/reconcile_orphan.py # one-shot, already fired</pre>
+
+<h3>External Services</h3>
+<ul>
+<li>Deriv NEW API: <code>https://api.derivws.com/trading/v1</code></li>
+<li>Deriv WebSocket: <code>wss://api.derivws.com/trading/v1/options/ws/demo</code></li>
+<li>Telegram Bot API</li>
+</ul>
+</section>
+
+<section>
+<h2>Architecture Diagram</h2>
+<pre class="pipeline"><span class="stage">cron */5</span> <span class="arrow">──►</span> <span class="stage">scripts/fleet_watchdog.sh</span>
+ <span class="arrow">│</span> <span class="stage">ensure(run_family_fleet.py)</span> <span class="arrow">│</span> <span class="stage">ensure(family_board.py)</span>
+ <span class="arrow">▼</span> <span class="arrow">▼</span>
+ <span class="stage">scripts/run_family_fleet.py</span> <span class="stage">scripts/family_board.py :8093</span>
+ <span class="stage">(supervisor: restart + halt-wait)</span> <span class="stage">(reads journals &amp; state, SSE)</span>
+ <span class="arrow">│</span> <span class="stage">spawns 8</span> <span class="arrow">▲</span>
+ <span class="arrow">┌───────────────┼───────────────┐</span> <span class="arrow">│</span>
+<span class="stage">run_family_bot.py</span> <span class="arrow">×8</span> (one per family) <span class="arrow">──data/fam/──►─┘</span>
+ <span class="arrow">│</span> <span class="arrow">│</span>
+<span class="stage">execution/deriv_v3_client.py</span> <span class="stage">risk_manager/policy.py</span>
+<span class="stage">REST PAT + WS OTP</span> <span class="stage">stake, stops, cooldowns, sweep</span>
+ <span class="arrow">│</span>
+ <span class="arrow">└──────►</span> <span class="stage">Deriv demo account DOT94820232</span> (single shared account)</pre>
+</section>
+
+<section>
+<h2>Gen-2 Component Catalog</h2>
+
+<h3>2.1 Entry Points & Orchestration</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>scripts/run_family_fleet.py</code></td><td>Supervisor. <code>INSTANCES</code> (n, family, port), <code>LABELS</code>, spawns one bot per family, backoff restart (5s if child ran &gt;120s), <code>_halt_wait()</code> sleeps until halt's <code>resume_at</code>, hourly digest thread, Telegram fleet-up. Research constants <code>COOLDOWN_MIN_RESEARCH=60</code>, <code>HALT_CAP_MIN_RESEARCH=60</code>.</td></tr>
+<tr><td><code>scripts/run_family_bot.py</code></td><td>The bot. <code>SPECS</code> (contract type, duration, side, EV), <code>build_payload()</code>, <code>enter()</code>, <code>poll_open()</code>, <code>write_halt()</code>, journal writes, per-trade Telegram. CLI: <code>--family --symbol --outdir --risk-budget --risk-pct --weekly-dd --portfolio-cap --daily-loss-limit --session-mins --break-mins --consec-loss-pause --cooldown-min --halt-cap-min --min-entry-gap-s --risk-state</code>.</td></tr>
+<tr><td><code>scripts/family_board.py</code></td><td>Board. Routes <code>/api/state</code>, <code>/api/stream</code> (SSE), HTML card UI. Reads journals + <code>risk_policy.json</code> + account watcher; account strip (<code>acct-bal/acct-day/acct-hour</code>).</td></tr>
+<tr><td><code>scripts/fleet_watchdog.sh</code></td><td><code>ensure()</code> relaunches supervisor or board if <code>pgrep</code> misses them; <code>setsid nohup</code>, logs to <code>logs/{fleet,board}.log</code>. Driven by cron.</td></tr>
+<tr><td><code>scripts/reconcile_orphan.py</code></td><td>Queries register of contracts bought on accounts the fleet no longer tracks; records real settlements into <code>data/audit/orphan_settlements.json</code>.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>2.2 Execution Layer</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>execution/deriv_v3_client.py</code></td><td><strong>Live API client.</strong> Bearer PAT + <code>Deriv-App-ID</code>, OTP via <code>POST /options/accounts/{id}/otp</code>, WebSocket connect, single-listener reconnect, subscriptions restored on reconnect. Methods: <code>fetch_account, get_otp_url, connect, send, subscribe_ticks, subscribe_contract, get_proposal, buy_contract, get_contract_status, wait_contract_expiry, get_balance, close</code>.</td></tr>
+<tr><td><code>execution/api_methods.py</code></td><td>Legacy v3 method wrappers (<code>DerivAPI</code>).</td></tr>
+<tr><td><code>execution/websocket_client.py</code></td><td>Legacy websocket client with auth/timeout error types.</td></tr>
+<tr><td><code>execution/contract_lifecycle.py</code></td><td>Contract state machine (open → settled) for Gen-1 runners.</td></tr>
+<tr><td><code>execution/error_handler.py</code></td><td>Error classification and recovery policy.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>2.3 Risk Engine (Live)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>risk_manager/policy.py</code></td><td><strong>Live policy engine.</strong> Fixed-fractional stake, weekly DD stop 5%, daily loss stop 3%, portfolio cap 2.5%, session cap + break, 3-loss cooldown, no martingale, profit sweep, contract selection with payout cap. Persists to <code>risk_policy.json</code>; <code>halt_cap_min</code> bounds any halt to one hour and forgives <code>day_pnl</code>/<code>week_pnl</code> at the cap.</td></tr>
+<tr><td><code>risk_manager/hourly.py</code></td><td><code>build_hourly()</code>: hourly P/L buckets per family, shared by CLI and board.</td></tr>
+<tr><td><code>config/risk_policy.py</code></td><td><code>FAMILIES</code> registry (side, EV, tradeable, avoid) + limit constants.</td></tr>
+<tr><td><code>risk_manager/circuit_breaker.py</code></td><td>Gen-1 automatic halts.</td></tr>
+<tr><td><code>risk_manager/drawdown_monitor.py</code></td><td>Peak-to-trough equity tracking.</td></tr>
+<tr><td><code>risk_manager/kill_switch.py</code></td><td>Emergency stop (must fail safe; covered by tests).</td></tr>
+<tr><td><code>risk_manager/risk_calculator.py</code></td><td>Risk of ruin, Kelly, position sizing math.</td></tr>
+<tr><td><code>risk_manager/session_manager.py</code></td><td>Session length and break discipline.</td></tr>
+<tr><td><code>risk_manager/stake_sizer.py</code></td><td>Dynamic sizing (anti-martingale ceiling).</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>2.4 Monitoring, Alerting, Accounting</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>monitoring/telegram_notify.py</code></td><td>Minimal notifier used by the fleet (<code>TelegramNotifier</code>).</td></tr>
+<tr><td><code>monitoring/trade_telegram.py</code></td><td>Per-trade reporter used by the family bot.</td></tr>
+<tr><td><code>monitoring/ledger.py</code></td><td>Authoritative contract P&L accounting (<code>ContractLedger</code>, adjustments, reanchor).</td></tr>
+<tr><td><code>monitoring/trade_journal.py</code></td><td>Append-only CSV/SQLite journal (Gen-1).</td></tr>
+<tr><td><code>monitoring/equity_tracker.py</code></td><td>Balance/equity curve and rolling metrics.</td></tr>
+<tr><td><code>monitoring/demo_tracker.py</code></td><td>Demo progress tracking, halt/resume, daily snapshots.</td></tr>
+<tr><td><code>monitoring/decision_log.py</code></td><td>Append-only decision log.</td></tr>
+<tr><td><code>monitoring/dashboard.py</code></td><td>Lightweight per-bot web dashboard (:8080-range, <code>/api/data</code> etc.).</td></tr>
+<tr><td><code>monitoring/telegram_bot.py</code>, <code>discord_bot.py</code></td><td>Async alert dispatchers / command handlers.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>2.5 Configuration</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>config/settings.py</code></td><td>Global settings. Still carries Gen-1 Rise/Fall assumption <code>PAYOUT_ASSUMPTION_PCT=88.57</code> → 53.03% break-even; family system does <strong>not</strong> use it (uses per-contract quotes).</td></tr>
+<tr><td><code>config/symbols.py</code></td><td>Symbol metadata, break-even and house-edge helpers.</td></tr>
+<tr><td><code>.env</code></td><td>Credentials. Base <code>DERIV_API_TOKEN/DERIV_APP_ID/DERIV_ACCOUNT_ID</code> point at <strong>DOT94820232</strong>; numbered <code>_1.._4</code> variants are legacy.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="data-model">
+<h2>Data Model</h2>
+
+<h3>3.1 Per-Family Directory <code>data/fam/&lt;family&gt;/</code></h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td><code>demo_journal.db</code></td><td><code>contracts(id, timestamp, contract_id, family, contract_type, side, stake, payout, profit, status, ...)</code>. Status: <code>open</code>, <code>won</code>, <code>lost</code>, <code>orphaned</code>. Source of every net/W-L number on the board.</td></tr>
+<tr><td><code>risk_policy.json</code></td><td>Policy state: <code>budget, balance, settled, total_pnl, contracts, wins, losses, streak_losses, week_key, week_pnl, day_key, day_pnl, session_start, cooldown_until, halt_started, updated</code>.</td></tr>
+<tr><td><code>tracker.json</code></td><td>Runtime tracker for the board (spot history, session counters).</td></tr>
+<tr><td><code>risk_halt.json</code></td><td><code>{reason, resume_at}</code>: written by bot when it refuses to trade, consumed and deleted by supervisor's <code>_halt_wait()</code>. Absent when trading.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>Families present:</strong> <code>touch_no_touch, ends_in_out, stays_in_out, digits, runs, reset</code> plus temporary research pair <code>runs_low, reset_put</code>.</p>
+
+<h3>3.2 Shared State</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Path</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td><code>data/run/fleet.pid</code>, <code>data/run/board.pid</code></td><td>Pid files (rewritten by operators; watchdog uses <code>pgrep</code>, not these).</td></tr>
+<tr><td><code>data/account_watch.json</code></td><td>Account poller: <code>base, base_at, day_key, day_start, hour_key, hour_start, balance, currency, account_id, account_type, updated</code>.</td></tr>
+<tr><td><code>data/audit/orphans.json</code></td><td>Register of contracts bought on untracked accounts.</td></tr>
+<tr><td><code>data/audit/orphan_settlements.json</code></td><td>Their real settlements (contract 23487875739: won, +0.39, recorded 2026-12-13).</td></tr>
+<tr><td><code>data/retired/{even_odd,over_under,asians}/</code></td><td>Archived research families, measured negative and withdrawn.</td></tr>
+<tr><td><code>data/cache/*.parquet</code></td><td>Tick cache, columns <code>epoch, quote</code> (84k+ ticks of 1HZ100V).</td></tr>
+<tr><td><code>data/sessions/</code></td><td>Session snapshot bundles.</td></tr>
+<tr><td><code>data/edge_cache/, data/learning_reports/, data/learning_walkforward/, data/snapshots/, data/test_cache/</code></td><td>Research artefacts.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>3.3 Logs (<code>logs/</code>)</h3>
+<p><code>fleet.log</code>, <code>board.log</code>, <code>fam-&lt;family&gt;.log</code> (one per family, including retired three), <code>reconcile.log</code>, <code>aggregate.log</code>, <code>watchdog.log</code>, <code>live_board.log</code>, <code>walkforward.log</code>, <code>paper_download.log</code>.</p>
+</section>
+
+<section>
+<h2>Control Plane</h2>
+
+<h3>Start (Idempotent)</h3>
+<pre class="code-block">bash scripts/fleet_watchdog.sh</pre>
+
+<h3>Status</h3>
+<pre class="code-block">curl -s http://127.0.0.1:8093/api/state | python -m json.tool | head -40
+ps -eo pid,args | grep "[r]un_family_bot.py"</pre>
+
+<h3>Stop Fleet</h3>
+<pre class="code-block">kill "$(cat data/run/fleet.pid)"</pre>
+
+<h3>Run One Family Manually</h3>
+<pre class="code-block">venv/bin/python -u scripts/run_family_bot.py --family digits --symbol 1HZ100V \
+ --outdir data/fam/digits --risk-budget 35 --halt-cap-min 60</pre>
+
+<h3>Halt Round-Trip</h3>
+<ol style="padding-left: 1.5rem; color: var(--muted);">
+<li>Bot calls <code>RiskPolicy.check()</code>; if not allowed it writes <code>risk_halt.json</code> and exits 0.</li>
+<li>Supervisor <code>_halt_wait()</code> reads <code>resume_at</code>, sleeps to it (+5s), deletes the file.</li>
+<li>With <code>halt_cap_min=60</code> (research mode), any halt (daily loss, weekly drawdown, cooldown, session) is capped at 60 minutes; at the cap the policy zeroes <code>day_pnl</code>/<code>week_pnl</code>, clears the cooldown, and allows trading again.</li>
+</ol>
+
+<h3>Board API</h3>
+<ul style="padding-left: 1.5rem; color: var(--muted);">
+<li><code>GET /api/state</code>: returns family cards + account strip</li>
+<li><code>GET /api/stream</code>: SSE push</li>
+<li>Account strip polls DOT94820232</li>
+</ul>
+
+<h3>Alerts</h3>
+<p>Telegram on fleet start, on each halt, and per trade (when enabled).</p>
+
+<h3>Reboot Behaviour</h3>
+<p>Cron restores supervisor and board within 5 minutes. Gen-1 systemd units (<code>deriv-dashboard.service</code>, <code>deriv-watchdog.service</code>) are <strong>not installed</strong>.</p>
+</section>
+
+<section id="live-metrics">
+<h2>Live Metrics (2026-12-16T06:35Z)</h2>
+<p>Shared account <strong>DOT94820232</strong>, stake <strong>$0.35</strong>, entry gap <strong>600s</strong> (max 6 tickets/hour).</p>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Family</th><th>Contract</th><th>Duration</th><th>Break-even</th><th>W / L</th><th>Win %</th><th>Net</th></tr></thead>
+<tbody>
+<tr><td>touch_no_touch</td><td>NOTOUCH</td><td>1 day</td><td>n/a</td><td>5 / 0</td><td>100.0%</td><td><span class="status-ok">+$0.36</span></td></tr>
+<tr><td>ends_in_out</td><td>EXPIRYMISS</td><td>1 day</td><td>n/a</td><td>2 / 2</td><td>50.0%</td><td><span class="status-ok">+$0.10</span></td></tr>
+<tr><td>stays_in_out</td><td>UPORDOWN</td><td>1 day</td><td>n/a</td><td>0 / 4</td><td>0.0%</td><td><span class="status-bad">-$1.40</span></td></tr>
+<tr><td>digits</td><td>DIGITDIFF (barrier 5)</td><td>1 tick</td><td>94.59%</td><td>385 / 47</td><td>89.1%</td><td><span class="status-bad">-$8.75</span></td></tr>
+<tr><td>runs</td><td>RUNHIGH</td><td>2 ticks</td><td>26.5%</td><td>81 / 200</td><td>28.8%</td><td><span class="status-ok">+$8.57</span></td></tr>
+<tr><td>reset</td><td>RESETCALL</td><td>20s</td><td>66.0%</td><td>245 / 149</td><td>62.2%</td><td><span class="status-bad">-$8.05</span></td></tr>
+<tr><td><span class="badge badge-research">research</span> runs_low</td><td>RUNLOW</td><td>2 ticks</td><td>26.5%</td><td>51 / 150</td><td>25.4%</td><td><span class="status-bad">-$3.03</span></td></tr>
+<tr><td><span class="badge badge-research">research</span> reset_put</td><td>RESETPUT</td><td>20s</td><td>66.0%</td><td>183 / 125</td><td>59.4%</td><td><span class="status-bad">-$10.81</span></td></tr>
+<tr style="font-weight: 600; background: var(--surface);"><td colspan="6" style="text-align: right;"><strong>Fleet Total</strong></td><td><strong>-$23.01</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="metrics" style="margin-top: 1rem;">
+<div class="metric"><div class="value">$9,598.79</div><div class="label">Account Balance</div></div>
+<div class="metric"><div class="value">+$5.41</div><div class="label">Day P&L</div></div>
+<div class="metric"><div class="value">+$2.49</div><div class="label">Hour P&L</div></div>
+</div>
+
+<p style="color: var(--muted); font-style: italic; margin-top: 1rem;">The two research pairs did what the tick study predicted: the current sides (<code>runs</code> 28.8%, <code>reset</code> 62.2%) out-earned their opposites (<code>runs_low</code> 25.4%, <code>reset_put</code> 59.4%). No side is above break-even across the sample.</p>
+</section>
+
+<section id="research-platform">
+<h2>Research Platform (Offline, Not in Live Path)</h2>
+
+<h3>6.1 Market Data</h3>
+<ul>
+<li><code>datastore/fetcher.py</code>: REST + WS download</li>
+<li><code>datastore/processor.py</code>: tick→OHLCV</li>
+<li><code>datastore/storage.py</code>: parquet/SQLite persistence</li>
+<li><code>datastore/tick_buffer.py</code>: ring buffer</li>
+<li>Producers: <code>scripts/record_ticks.py</code>, <code>scripts/download_tick_history.py</code>, <code>scripts/download_multi_symbols.py</code></li>
+</ul>
+
+<h3>6.2 Signals</h3>
+<ul>
+<li><code>signals/core.py</code>: single source of truth: SMA/EMA/RSI/ATR, mean-reversion, momentum, breakout</li>
+<li><code>signals/indicators.py</code>, <code>signals/strategy.py</code> (gates built in)</li>
+<li><code>signals/quality_gate.py</code>, <code>signals/volatility_filter.py</code></li>
+<li><code>signals/generators/{mean_reversion,momentum,breakout}.py</code></li>
+</ul>
+
+<h3>6.3 Contract Simulation & Validation</h3>
+<ul>
+<li><code>contract_engine/simulator.py</code>, <code>contract_engine/metrics.py</code></li>
+<li><code>contract_engine/monte_carlo.py</code>, <code>contract_engine/overfit_guard.py</code></li>
+<li><code>contract_engine/wfa_engine.py</code></li>
+</ul>
+
+<h3>6.4 Agent Pipeline (LangGraph)</h3>
+<ul>
+<li><code>agents/orchestrator.py</code> builds the graph; <code>agents/state.py</code> is shared state</li>
+<li>Gates in order: <code>risk_calculator_agent.py</code> (Gate 0), <code>is_backtest_agent.py</code> (1), <code>wfa_agent.py</code> (2), <code>monte_carlo_agent.py</code> (3), <code>overfit_guard_agent.py</code> (4), <code>demo_forward_agent.py</code> (5), <code>live_graduation_agent.py</code> (6), <code>codegen_agent.py</code> (7), plus <code>hypothesis_agent.py</code></li>
+<li>Entry: <code>main.py</code></li>
+</ul>
+
+<h3>6.5 Learning</h3>
+<ul>
+<li><code>learning/learning_agent.py</code>: refits + reports</li>
+<li><code>learning/param_optimizer.py</code>: grid/local search</li>
+<li><code>learning/adaptive_stake.py</code>: ceiling-tested sizing</li>
+</ul>
+
+<h3>6.6 Research Scripts (<code>scripts/</code>)</h3>
+<ul>
+<li><code>edge_search.py</code>, <code>barrier_test.py</code>, <code>backtest_harness.py</code>, <code>evaluate_strategy.py</code></li>
+<li><code>paper_sim_24h.py</code>, <code>regime_detector.py</code>, <code>horizon_symbol_scan.py</code></li>
+<li><code>walkforward_learning_test.py</code>, <code>check_data_integrity.py</code>, <code>build_training_csv.py</code></li>
+<li><code>make_training_config.py</code>, <code>validate_checkpoint.py</code>, <code>snapshot_session.py</code></li>
+<li><code>audit_journal_pnl.py</code>, <code>demo_validator.py</code>, <code>graduation_checker.py</code></li>
+<li><code>forward_barrier.py</code>, <code>monitor_demo_instances.py</code>, <code>hourly_pnl.py</code>, <code>family_hourly.py</code></li>
+</ul>
+
+<h3>6.7 Reports & Docs</h3>
+<ul>
+<li><code>reports/build_pnl.py</code>, <code>reports/optimize_walkforward.py</code></li>
+<li>Docs: <code>docs/CONTRACT_SCREEN.md</code>, <code>docs/RISK_MANAGEMENT.md</code>, <code>docs/FAMILY_SETUP.md</code>, <code>docs/BARRIER_TEST.md</code>, <code>docs/LITERATURE_TESTS.md</code>, <code>docs/KRONOS_*.md</code>, <code>docs/PROJECT_JOURNEY.md</code>, <code>docs/RESEARCH_OPPOSITE_PAIR.md</code>, <code>reports/EDGE_SEARCH_FINDINGS.md</code>, <code>PREREGISTRATION.md</code>, <code>AGENT.md</code></li>
+</ul>
+
+<h3>6.8 Tests (<code>tests/</code>, ~20 files)</h3>
+<p>Risk math, kill switch, ledger, journal audit, payout semantics, proposal subscribe, reconnect (socket, subscriptions, single-listener), watchdog lock and strategy restoration, adaptive-stake ceiling, signal-core parity, integrity/supervision, preregistration gate.</p>
+</section>
+
+<section>
+<h2>Gen-1 Four-Bot Stack (Retired or Idle)</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>scripts/run_demo_bot.py</code></td><td>Single demo bot runner (1662 lines) with <code>DemoRiskManager</code>, replay sources, real client.</td></tr>
+<tr><td><code>scripts/run_demo_forever.py</code></td><td>Supervisor for the four pre-registered instances.</td></tr>
+<tr><td><code>scripts/watchdog.py</code></td><td>Keeps the four bots trading without defeating the kill switch.</td></tr>
+<tr><td><code>scripts/live_board.py</code></td><td>Live board for the four instances (<code>/api/live</code>, restart endpoints).</td></tr>
+<tr><td><code>dashboard/server.py</code></td><td>Full dashboard/server for Gen-1 bots (start/stop, snapshots, learning, exports).</td></tr>
+<tr><td><code>scripts/aggregate_dashboard.py</code></td><td>Centralised read-only dashboard, <strong>still running on :8095</strong>.</td></tr>
+<tr><td><code>scripts/start_experiment.py</code>, <code>supervisor.py</code>, <code>cron_bot_monitor.py</code></td><td>Experiment orchestrator, session supervisor, 30-min monitor (Kronos-era).</td></tr>
+<tr><td><code>docker-compose.yml</code>, <code>Dockerfile</code></td><td><code>bot-1..bot-4</code> container stack (not currently running).</td></tr>
+<tr><td><code>output/deriv_bot_*.py</code></td><td>Codegen agent outputs.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+
+
+
+
+<footer>
+<p>Verified against running system on 2026-12-16. Source: <code>DERIV_TRADING_SYSTEM_MAP.md</code> in portfolio directory.</p>
+</footer>
+</main>
+<script>
+(function () {
+ var toc = document.getElementById('toc');
+ if (!toc) return;
+ var headings = document.querySelectorAll('main h2');
+ if (!headings.length) return;
+ Array.prototype.forEach.call(headings, function (h, i) {
+ if (!h.id) h.id = 'section-' + (i + 1);
+ var a = document.createElement('a');
+ a.href = '#' + h.id;
+ a.textContent = h.textContent;
+ a.style.fontSize = '0.82rem';
+ a.style.color = '#3f3c35';
+ a.style.textDecoration = 'none';
+ a.style.padding = '0.3rem 0.7rem';
+ a.style.border = '1px solid #e2ddce';
+ a.style.borderRadius = '4px';
+ a.style.background = '#fbf9f3';
+ a.addEventListener('mouseenter', function () { a.style.color = '#1d1b17'; a.style.borderColor = '#b4502e'; });
+ a.addEventListener('mouseleave', function () { a.style.color = '#3f3c35'; a.style.borderColor = '#e2ddce'; });
+ toc.appendChild(a);
+ });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="OSINT Operation Center: twelve agents, shared memory, a FastAPI/HTMX dashboard, and a common scan API.">
+<meta name="theme-color" content="#f6f3eb">
+<meta property="og:title" content="Titus Kibet | AI Internal Tools &amp; Automation">
+<meta property="og:description" content="Internal automations, multi-agent systems, MCP servers, and dashboards.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+<title>OSINT Operation Center | Titus Kibet Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header class="site-header">
+<div class="header-inner">
+<div class="site-title">Titus Kibet <span>Portfolio</span></div>
+<nav class="nav">
+<a href="index.html">Home</a>
+<a href="deriv-fleet.html">Deriv Fleet</a>
+<a href="afropredict.html">AfroPredict</a>
+<a href="deriv-agent.html">deriv_agent v2</a>
+<a href="osint-center.html" class="active">OSINT Center</a>
+<a href="mcp-servers.html">MCP Servers</a>
+<a href="n8n-library.html">n8n Library</a>
+</nav>
+</div>
+</header>
+
+<main class="container">
+<a href="index.html" class="back-link">← Back to Portfolio</a>
+
+<header class="page-header">
+<h1>OSINT Operation Center</h1>
+<p class="subtitle">12-agent intelligence swarm with shared memory (L0–L3), FastAPI/HTMX dashboard, and OmniRoute LLM routing</p>
+<div class="meta">
+<span> <strong>Status:</strong> Live (all 12 agents + dashboard running)</span>
+<span> <strong>Root:</strong> project folder</span>
+<span> <strong>Stack:</strong> 12 independent Python services + FastAPI/HTMX dashboard (port 9120) + shared memory (SQLite fallback) + OmniRoute LLM router (port 20129)</span>
+<span> <strong>Ports:</strong> 9102–9111 (agents), 9200–9201 (ARIADNE/AUGUR), 9120 (dashboard), 20129 (OmniRoute)</span>
+</div>
+</header>
+
+<nav id="toc" aria-label="On this page"></nav>
+
+<section>
+<h2>Executive Summary</h2>
+<p style="color: var(--muted); line-height: 1.7;">The OSINT Operation Center is a <strong>decentralized intelligence swarm</strong>: 12 independent Python services, each exposing a common HTTP contract (<code>GET /health</code>, <code>POST /scan</code>, <code>POST /scan/stop</code>, <code>GET /activity</code>), communicating only through a shared memory layer keyed by <code>target_id</code> UUIDs. A FastAPI/HTMX dashboard on port 9120 provides the unified UI: target CRUD, agent status cards with trigger buttons, cross-agent scan results, memory browser (L0–L3), correlations, timeline, and live WebSocket progress. LLM routing goes through OmniRoute (port 20129, <code>auto/best-fast</code>). All agents are manual-startable via <code>restart_all_services.sh</code>; Docker Compose only starts memory-gateway/Redis/Postgres.</p>
+
+<div class="metrics">
+<div class="metric"><div class="value">12</div><div class="label">Agents</div></div>
+<div class="metric"><div class="value">13</div><div class="label">Total Ports</div></div>
+<div class="metric"><div class="value">L0–L3</div><div class="label">Memory Tiers</div></div>
+<div class="metric"><div class="value">1</div><div class="label">Dashboard</div></div>
+<div class="metric"><div class="value">UUID</div><div class="label">Target ID</div></div>
+<div class="metric"><div class="value">SQLite</div><div class="label">Fallback Memory</div></div>
+</div>
+</section>
+
+<section>
+<h2>Architecture</h2>
+<pre class="pipeline"><span class="stage">DASHBOARD (FastAPI + HTMX, :9120)</span>
+ <span class="arrow">├─</span> <span class="stage">Target CRUD</span> <span class="arrow">├─</span> <span class="stage">Agent status cards</span>
+ <span class="arrow">├─</span> <span class="stage">Trigger Scan</span> <span class="arrow">├─</span> <span class="stage">Cross-agent results</span>
+ <span class="arrow">├─</span> <span class="stage">Memory browser (L0–L3)</span> <span class="arrow">├─</span> <span class="stage">Correlations</span>
+ <span class="arrow">└─</span> <span class="stage">Timeline</span> <span class="arrow">└─</span> <span class="stage">Live WebSocket progress</span>
+<span class="arrow">│</span> <span class="arrow">HTTP (internal)</span>
+<span class="arrow">┌───┴──────────────────────────────────────────────────────────┐</span>
+<span class="stage">SHARED MEMORY LAYER</span> (<code>shared_memory/tencentdb_memory/</code>)
+ <span class="arrow">├─</span> <span class="stage">MemoryClient (sync + async)</span>
+ <span class="arrow">├─</span> <span class="stage">SQLite fallback (transparent)</span>
+ <span class="arrow">└─</span> <span class="stage">Tables: targets, scan_results, memory_entries (L0–L3), activity_log</span>
+<span class="arrow">│</span> <span class="arrow">↑</span> <span class="arrow">↓</span> <span class="arrow">via <code>target_id</code> UUID</span>
+<span class="arrow">┌───┴──────────────────────────────────────────────────────────┐</span>
+<span class="stage">12 AGENT SERVICES</span> (each: <code>GET /health</code>, <code>POST /scan</code>, <code>POST /scan/stop</code>, <code>GET /activity</code>)
+ <span class="arrow">├──</span> <span class="stage">ARIADNE (:9200)</span> <span class="arrow">├─</span> <span class="stage">AUGUR (:9201)</span>
+ <span class="arrow">├──</span> <span class="stage">CERBERUS (:9102)</span> <span class="arrow">├─</span> <span class="stage">DAEDALUS (:9103)</span>
+ <span class="arrow">├──</span> <span class="stage">ECHO (:9104)</span> <span class="arrow">├─</span> <span class="stage">GHOSTBRANCH (:9105)</span>
+ <span class="arrow">├──</span> <span class="stage">HECATE (:9106)</span> <span class="arrow">├─</span> <span class="stage">IRIS-Google (:9107)</span>
+ <span class="arrow">├──</span> <span class="stage">IRIS-Instagram (:9108)</span> <span class="arrow">├─</span> <span class="stage">IRIS-Username (:9109)</span>
+ <span class="arrow">├──</span> <span class="stage">norn (:9110)</span> <span class="arrow">└─</span> <span class="stage">SCAR (:9111)</span>
+<span class="arrow">└──────────────────────────┬───────────────────────────────────┘</span>
+<span class="arrow"> </span> <span class="arrow">↓</span>
+<span class="stage">OmniRoute LLM Router (:20129, auto/best-fast)</span></pre>
+</section>
+
+<section id="agents">
+<h2>The 12 Agents</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Agent</th><th>Port</th><th>Domain</th><th>Key Capability</th></tr></thead>
+<tbody>
+<tr><td><strong>ARIADNE</strong></td><td>9200</td><td>Gmail OSINT</td><td>Dorks, header parsing, image pivoting (HITL)</td></tr>
+<tr><td><strong>AUGUR</strong></td><td>9201</td><td>Reverse Email</td><td>Epieos-style lookup, aggregate confidence</td></tr>
+<tr><td><strong>CERBERUS</strong></td><td>9102</td><td>Email Verification</td><td>SPF/DKIM/DMARC/SMTP, disposable detection</td></tr>
+<tr><td><strong>DAEDALUS</strong></td><td>9103</td><td>Gmail OSINT (light)</td><td>Dork generation only</td></tr>
+<tr><td><strong>ECHO</strong></td><td>9104</td><td>Breach Data</td><td>HIBP exposure, historical breaches</td></tr>
+<tr><td><strong>GHOSTBRANCH</strong></td><td>9105</td><td>GitHub SOCMINT</td><td>ReAct loop (20s timeout), company/org recon</td></tr>
+<tr><td><strong>HECATE</strong></td><td>9106</td><td>Email→Account</td><td>Permutation + SMTP verification + pattern correlation</td></tr>
+<tr><td><strong>IRIS-Google</strong></td><td>9107</td><td>Google Account OSINT</td><td>Cookie-authenticated campaign</td></tr>
+<tr><td><strong>IRIS-Instagram</strong></td><td>9108</td><td>Instagram SOCMINT</td><td>Native async, cache-only mode</td></tr>
+<tr><td><strong>IRIS-Username</strong></td><td>9109</td><td>Username Enum</td><td>Seed email/username/URL enumeration</td></tr>
+<tr><td><strong>norn</strong></td><td>9110</td><td>AI SOCMINT</td><td>Domain→employees/relationships, UUID mapping</td></tr>
+<tr><td><strong>SCAR</strong></td><td>9111</td><td>Breach Data</td><td>Email breach check, UUID mapping</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Agent Details</h3>
+
+<h3>ARIADNE (:9200): Gmail OSINT</h3>
+<ul>
+<li>Dork generation for email/Gmail enumeration</li>
+<li>Email header parsing (Received chains, SPF/DKIM/DMARC alignment)</li>
+<li>Image pivoting via Gmail (image → EXIF → metadata)</li>
+<li>HITL (Human-In-The-Loop) steps where manual verification is required</li>
+</ul>
+
+<h3>AUGUR (:9201): Reverse Email</h3>
+<ul>
+<li>Epieos-style reverse email lookup</li>
+<li>Aggregate confidence scoring across multiple sources</li>
+<li>Returns ranked candidate identities with confidence weights</li>
+</ul>
+
+<h3>CERBERUS (:9102): Email Verification</h3>
+<ul>
+<li>SPF/DKIM/DMARC authentication checks</li>
+<li>SMTP handshake verification (does the mailbox exist?)</li>
+<li>Disposable email detection</li>
+<li>Returns delivery-failure codes for enumeration</li>
+</ul>
+
+<h3>DAEDALUS (:9103): Gmail OSINT (Light)</h3>
+<ul>
+<li>Dork generation only (no SMTP probing)</li>
+<li>Lightweight counterpart to ARIADNE</li>
+</ul>
+
+<h3>ECHO (:9104): Breach Data</h3>
+<ul>
+<li>HIBP (Have I Been Pwned) exposure lookup</li>
+<li>Historical breach data retrieval</li>
+<li>Returns breach names, years, and data classes</li>
+</ul>
+
+<h3>GHOSTBRANCH (:9105): GitHub SOCMINT</h3>
+<ul>
+<li>ReAct loop with 20s timeout</li>
+<li>Company/org reconnaissance from GitHub</li>
+<li>Repository/commit/user/org data extraction</li>
+</ul>
+
+<h3>HECATE (:9106): Email→Account</h3>
+<ul>
+<li>Email permutation enumeration (pattern-based)</li>
+<li>SMTP verification of each permutation</li>
+<li>Pattern correlation across sources</li>
+</ul>
+
+<h3>IRIS-Google (:9107): Google Account OSINT</h3>
+<ul>
+<li>Cookie-authenticated campaign</li>
+<li>Google account/email enumeration</li>
+</ul>
+
+<h3>IRIS-Instagram (:9108): Instagram SOCMINT</h3>
+<ul>
+<li>Native async client</li>
+<li>Cache-only mode (no live API calls in cache-only mode)</li>
+</ul>
+
+<h3>IRIS-Username (:9109): Username Enumeration</h3>
+<ul>
+<li>Seed email/username/URL enumeration</li>
+<li>Cross-platform username pattern generation</li>
+</ul>
+
+<h3>norn (:9110): AI SOCMINT</h3>
+<ul>
+<li>Domain→employees/relationships (LLM-based)</li>
+<li>UUID mapping for target correlation</li>
+</ul>
+
+<h3>SCAR (:9111): Breach Data</h3>
+<ul>
+<li>Email breach check (HIBP-style)</li>
+<li>UUID mapping for target correlation</li>
+</ul>
+</section>
+
+<section id="memory">
+<h2>Shared Memory Layer (<code>shared_memory/tencentdb_memory/</code>)</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Component</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>MemoryClient</code></td><td>Sync + async client with transparent local SQLite fallback</td></tr>
+<tr><td>Tables</td><td><code>targets</code> (UUID <code>target_id</code>), <code>scan_results</code>, <code>memory_entries</code> (L0–L3), <code>activity_log</code></td></tr>
+<tr><td><code>ActivityLog</code></td><td>Tracks scan lifecycle with progress 0.0–1.0 for live progress bars</td></tr>
+<tr><td>HTTP Service Factory</td><td>Exposes agent contract automatically (<code>GET /health</code>, <code>POST /scan</code>, <code>POST /scan/stop</code>, <code>GET /activity</code>)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Memory Tiers</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Tier</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>L0</td><td>Raw scan results (immediate)</td></tr>
+<tr><td>L1</td><td>Entity/attribute records (normalized)</td></tr>
+<tr><td>L2</td><td>Correlated relationships (multi-source)</td></tr>
+<tr><td>L3</td><td>Deduplicated, confidence-weighted intelligence</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Memory Fallback</h3>
+<p>If TencentDB is unavailable, <code>MemoryClient</code> transparently falls back to a local SQLite database. This ensures the swarm remains functional without external DB dependencies.</p>
+</section>
+
+<section id="dashboard">
+<h2>Dashboard (FastAPI + HTMX + Tailwind)</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Feature</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Target CRUD</td><td>Create/read/update/delete OSINT targets (emails, domains, usernames, URLs)</td></tr>
+<tr><td>Agent status cards</td><td>Each agent with health indicator and "Trigger Scan" button</td></tr>
+<tr><td>Cross-agent scan results</td><td>Results aggregated across agents per target</td></tr>
+<tr><td>Memory browser</td><td>Browse L0–L3 memory entries with confidence scores</td></tr>
+<tr><td>Correlations</td><td>Relationship graph between entities across sources</td></tr>
+<tr><td>Timeline</td><td>Chronological activity log</td></tr>
+<tr><td>Live WebSocket progress</td><td>Real-time progress bars (0.0–1.0) per active scan</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Runtime Requirements</h3>
+<ul>
+<li>All agents manually started via <code>restart_all_services.sh</code></li>
+<li>Docker Compose only starts: memory-gateway, Redis, PostgreSQL</li>
+<li>OmniRoute LLM router on :20129 (optional, for norn and LLM-backed agents)</li>
+</ul>
+</section>
+
+<section>
+<h2>API Contract</h2>
+<p>Every agent exposes the same HTTP contract, enabling uniform dashboard integration:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Endpoint</th><th>Method</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>/health</code></td><td>GET</td><td>Health check (liveness/readiness)</td></tr>
+<tr><td><code>/scan</code></td><td>POST</td><td>Initiate a scan (target_id, parameters)</td></tr>
+<tr><td><code>/scan/stop</code></td><td>POST</td><td>Stop an active scan</td></tr>
+<tr><td><code>/activity</code></td><td>GET</td><td>Activity log (with progress 0.0–1.0)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>OmniRoute LLM Router</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Property</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Port</td><td>20129</td></tr>
+<tr><td>Model</td><td><code>auto/best-fast</code> (OmniRoute routing)</td></tr>
+<tr><td>Purpose</td><td>LLM-backed agents (norn, AI SOCMINT, pattern correlation)</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+
+
+
+
+
+
+<footer>
+<p>Verified against running system on 2026-12-16. Source: <code>OSINT_SYSTEM_MAP.md</code> in portfolio directory.</p>
+</footer>
+</main>
+<script>
+(function () {
+ var toc = document.getElementById('toc');
+ if (!toc) return;
+ var headings = document.querySelectorAll('main h2');
+ if (!headings.length) return;
+ Array.prototype.forEach.call(headings, function (h, i) {
+ if (!h.id) h.id = 'section-' + (i + 1);
+ var a = document.createElement('a');
+ a.href = '#' + h.id;
+ a.textContent = h.textContent;
+ a.style.fontSize = '0.82rem';
+ a.style.color = '#3f3c35';
+ a.style.textDecoration = 'none';
+ a.style.padding = '0.3rem 0.7rem';
+ a.style.border = '1px solid #e2ddce';
+ a.style.borderRadius = '4px';
+ a.style.background = '#fbf9f3';
+ a.addEventListener('mouseenter', function () { a.style.color = '#1d1b17'; a.style.borderColor = '#b4502e'; });
+ a.addEventListener('mouseleave', function () { a.style.color = '#3f3c35'; a.style.borderColor = '#e2ddce'; });
+ toc.appendChild(a);
+ });
+})();
+</script>
+</body>
+</html>

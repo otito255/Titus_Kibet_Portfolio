@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="n8n workflow template library: 80 documented automations, 46 with AI, grouped by business category.">
+<meta name="theme-color" content="#f6f3eb">
+<meta property="og:title" content="Titus Kibet | AI Internal Tools &amp; Automation">
+<meta property="og:description" content="Internal automations, multi-agent systems, MCP servers, and dashboards.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+<title>n8n Workflow Template Library | Titus Kibet Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header class="site-header">
+<div class="header-inner">
+<div class="site-title">Titus Kibet <span>Portfolio</span></div>
+<nav class="nav">
+<a href="index.html">Home</a>
+<a href="deriv-fleet.html">Deriv Fleet</a>
+<a href="afropredict.html">AfroPredict</a>
+<a href="deriv-agent.html">deriv_agent v2</a>
+<a href="osint-center.html">OSINT Center</a>
+<a href="mcp-servers.html">MCP Servers</a>
+<a href="n8n-library.html" class="active">n8n Library</a>
+</nav>
+</div>
+</header>
+
+<main class="container">
+<a href="index.html" class="back-link">← Back to Portfolio</a>
+
+<header class="page-header">
+<h1>n8n Workflow Template Library</h1>
+<p class="subtitle">80 documented workflows (81 exported) across 10 categories: RAG, CRM, payments, code review, logistics</p>
+<div class="meta">
+<span> <strong>Library:</strong> 81 templates</span>
+<span> <strong>Root:</strong> project folder</span>
+<span> <strong>Stack:</strong> n8n (<code>http://localhost:5678</code>), JSON workflows, Code nodes (Python/JS), HTTP nodes, Webhooks</span>
+<span> <strong>Catalog:</strong> <code>WORKFLOW_BRIEFS.md</code> (390 KB, 80 workflows with node-level detail)</span>
+</div>
+</header>
+
+<nav id="toc" aria-label="On this page"></nav>
+
+<section>
+<h2>Executive Summary</h2>
+<p style="color: var(--muted); line-height: 1.7;">A curated library of 81 exported n8n workflow templates, organized into 10 categories. Each workflow is a JSON import that can be dropped into n8n and activated after credential configuration. The library covers: Google Drive + AI (RAG/summarize/extract, 32 workflows), Google Drive automation (14), Claude/Anthropic API (12), Google Drive + Gmail (6), monday.com (4), Typeform → CRM/Database (2), Shopify, Stripe + HubSpot + Slack, Twilio, and Webflow. <code>WORKFLOW_BRIEFS.md</code> documents every workflow with trigger type, node count, active status, integrations, AI/LLM usage, and node-level parameter detail.</p>
+
+<div class="metrics">
+<div class="metric"><div class="value">81</div><div class="label">Templates</div></div>
+<div class="metric"><div class="value">10</div><div class="label">Categories</div></div>
+<div class="metric"><div class="value">32</div><div class="label">Drive+AI</div></div>
+<div class="metric"><div class="value">14</div><div class="label">Drive Automation</div></div>
+<div class="metric"><div class="value">12</div><div class="label">Claude/LLM</div></div>
+<div class="metric"><div class="value">390KB</div><div class="label">Briefs</div></div>
+</div>
+</section>
+
+<section>
+<h2>Import Instructions</h2>
+<pre class="code-block">1. Open n8n at http://localhost:5678
+2. Click "Import" → select .json file(s)
+3. Configure credentials for each node (Google, Slack, HubSpot, Stripe, etc.)
+4. Activate the workflow</pre>
+
+<div class="metrics" style="margin-top: 1rem;">
+<div class="metric"><div class="value">Step 1</div><div class="label">Open n8n</div></div>
+<div class="metric"><div class="value">Step 2</div><div class="label">Import JSON</div></div>
+<div class="metric"><div class="value">Step 3</div><div class="label">Configure credentials</div></div>
+<div class="metric"><div class="value">Step 4</div><div class="label">Activate</div></div>
+</div>
+</section>
+
+<section id="categories">
+<h2>Categories</h2>
+
+<h3>8.1 Google Drive + AI (RAG/Summarize/Extract): 32 Workflows</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Workflow</th><th>Description</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td>RAG Workflow For Company Documents in Google Drive</td><td>RAG over company documents stored in Drive</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td>AI Powered RAG Chatbot for Your Docs + Google Drive + Gemini + Qdrant</td><td>RAG chatbot with Gemini and Qdrant vector DB</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td> AI Powered RAG Chatbot for Your Docs + Google Drive + Gemini + Qdrant</td><td>Full RAG pipeline with citations</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td> AI Agent for Top n8n Creators Leaderboard Reporting</td><td>AI agent reporting n8n creators leaderboard</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td>RAG:Context-Aware Chunking | Google Drive to Pinecone via OpenRouter &amp; Gemini</td><td>Context-aware chunking → Pinecone via OpenRouter/Gemini</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td>Build an OpenAI Assistant with Google Drive Integration</td><td>OpenAI Assistant + Google Drive</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td>‍ AI Agent for Top n8n Creators Leaderboard Reporting</td><td>Multi-step AI agent for leaderboard reporting</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td>YouTube Analysis with Gemini (Video Summaries &amp; Transcripts + Google Gemini AI)</td><td>YouTube analysis with Gemini</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td>Automated Research Report Generation with OpenAI, Wikipedia, Google Search, and Gmail/Telegram</td><td>Research report with OpenAI + Wikipedia + Google Search + Gmail/Telegram</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td>Automated Research Report with OpenAI, Wikipedia, Google Search, Gmail/Telegram</td><td>Simplified research report workflow</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td> Use OpenAI to Transcribe Audio + Summarize with AI + Save to Google Drive</td><td>Audio transcription + AI summarization → Drive</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td>Automate PDF Image Extraction &amp; Analysis with GPT-4o and Google Drive</td><td>PDF/image extraction + GPT-4o analysis</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td>RAG: Context-Aware Chunking (Google Drive → Pinecone via OpenRouter &amp; Gemini)</td><td>Context-aware chunking RAG pipeline</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td>Slack AI Chatbot with RAG for Company Staff</td><td>Slack AI chatbot with RAG</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td>Automated Image Metadata Tagging</td><td>AI image metadata tagging</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td>Attachments Gmail → Drive + Google Sheets</td><td>Gmail attachments → Drive + Sheets</td><td><span class="badge batch">Batch</span></td></tr>
+<tr><td>Fetch the Most Recent Document from Google Drive</td><td>Fetch latest document from Drive</td><td><span class="badge batch">Batch</span></td></tr>
+<tr><td>Google Drive Automation</td><td>General Drive automation</td><td><span class="badge batch">Batch</span></td></tr>
+<tr><td>My workflow</td><td>Custom workflow template</td><td><span class="badge batch">Batch</span></td></tr>
+<tr><td>Googledrive Workflow</td><td>General Drive workflow</td><td><span class="badge batch">Batch</span></td></tr>
+<tr><td>Manualtrigger Workflow</td><td>Manual trigger workflow</td><td><span class="badge batch">Batch</span></td></tr>
+<tr><td>Googledrivetrigger Workflow</td><td>Drive trigger workflow</td><td><span class="badge batch">Batch</span></td></tr>
+<tr><td>Stickynote Workflow</td><td>Sticky note workflow</td><td><span class="badge batch">Batch</span></td></tr>
+<tr><td>Manualtrigger Workflow</td><td>Manual trigger</td><td><span class="badge batch">Batch</span></td></tr>
+<tr><td>Googledrive Workflow</td><td>General Drive</td><td><span class="badge batch">Batch</span></td></tr>
+<tr><td>Googledrivetrigger Workflow</td><td>Drive trigger</td><td><span class="badge batch">Batch</span></td></tr>
+<tr><td>Googledrive Workflow</td><td>General Drive</td><td><span class="badge batch">Batch</span></td></tr>
+<tr><td>Manualtrigger Workflow</td><td>Manual trigger</td><td><span class="badge batch">Batch</span></td></tr>
+<tr><td>Stickynote Workflow</td><td>Sticky note</td><td><span class="badge batch">Batch</span></td></tr>
+<tr><td>AI Agent for Top n8n Creators Leaderboard Reporting</td><td>AI agent leaderboard</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td>RAG Workflow For Company Documents stored in Google Drive</td><td>RAG for company docs</td><td><span class="badge badge-ai">AI</span></td></tr>
+<tr><td>RAG:Context-Aware Chunking | Google Drive to Pinecone via OpenRouter &amp; Gemini</td><td>Context-aware chunking RAG</td><td><span class="badge badge-ai">AI</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>8.2 Google Drive Automation: 14 Workflows</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Workflow</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Googledrivetrigger Workflow</td><td>Drive trigger workflow</td></tr>
+<tr><td>Googledrivetrigger Workflow</td><td>Drive trigger (duplicate)</td></tr>
+<tr><td>Googledrivetrigger Workflow</td><td>Drive trigger (duplicate)</td></tr>
+<tr><td>Googledrive Workflow</td><td>General Drive workflow</td></tr>
+<tr><td>Workflow Results to Markdown Notes in Your Obsidian Vault, via Google Drive</td><td>Obsidian vault sync via Drive</td></tr>
+<tr><td>Import Odoo Product Images from Google Drive</td><td>Odoo product image import</td></tr>
+<tr><td>Googledrive Workflow</td><td>General Drive</td></tr>
+<tr><td>Remove Advanced Background from Google Drive Images</td><td>Background removal from Drive images</td></tr>
+<tr><td>Vector DB Loader from Google Drive</td><td>Vector DB loader</td></tr>
+<tr><td>Save new Files received on Telegram to Google Drive</td><td>Telegram → Drive file save</td></tr>
+<tr><td>OCR receipts from Google Drive</td><td>OCR receipts from Drive</td></tr>
+<tr><td>Line Save File to Google Drive and Log File's URL</td><td>Line → Drive file + URL log</td></tr>
+<tr><td> Automated Workflow Backups to Google Drive</td><td>Automated workflow backups → Drive</td></tr>
+<tr><td>Remove Advanced Background from Google Drive Images</td><td>Background removal (duplicate)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>8.3 Claude/Anthropic API (via HTTP/Code nodes): 12 Workflows</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Workflow</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Stickynote Workflow</td><td>Sticky note workflow</td></tr>
+<tr><td>Executeworkflowtrigger Workflow</td><td>Execute workflow trigger</td></tr>
+<tr><td>Executeworkflowtrigger Workflow</td><td>Execute workflow trigger (duplicate)</td></tr>
+<tr><td>Executeworkflowtrigger Workflow</td><td>Execute workflow trigger (duplicate)</td></tr>
+<tr><td>Translate questions about e-mails into SQL queries and run them</td><td>Email → SQL translation + execution</td></tr>
+<tr><td>AI Social Media Caption Creator</td><td>AI social media caption generation</td></tr>
+<tr><td>Intelligent Web Query and Semantic Re-Ranking Flow</td><td>Web query + semantic re-ranking</td></tr>
+<tr><td>Airtop Web Agent</td><td>Airtop web agent</td></tr>
+<tr><td>AI Social Media Caption Creator</td><td>AI social captions (duplicate)</td></tr>
+<tr><td>GitLab MR Auto-Review &amp; Risk Assessment</td><td>GitLab MR auto-review + risk</td></tr>
+<tr><td>Intelligent Web Query and Semantic Re-Ranking Flow</td><td>Web query + re-ranking (duplicate)</td></tr>
+<tr><td>Deep Research Report Generation Using Open Router, Google Search, Webhook/Telegram and Notion</td><td>Deep research report (OpenRouter + Google Search + Notion)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>8.4 Google Drive + Gmail: 6 Workflows</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Workflow</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Gmail Workflow</td><td>Gmail workflow</td></tr>
+<tr><td>Gmailtrigger Workflow</td><td>Gmail trigger (duplicate)</td></tr>
+<tr><td>Gmailtrigger Workflow</td><td>Gmail trigger (duplicate)</td></tr>
+<tr><td>Gmailtrigger Workflow</td><td>Gmail trigger (duplicate)</td></tr>
+<tr><td>Googledrive Workflow</td><td>Google Drive workflow</td></tr>
+<tr><td>Summarize Google Drive Documents with Mistral AI and Send via Gmail</td><td>Drive docs → Mistral → Gmail</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>8.5 monday.com: 4 Workflows</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Workflow</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Mondaycom Workflow</td><td>monday.com workflow</td></tr>
+<tr><td>Mondaycom Workflow</td><td>monday.com workflow (duplicate)</td></tr>
+<tr><td>TEMPLATES</td><td>Template workflow</td></tr>
+<tr><td>MONDAY GET FULL ITEM</td><td>monday.com full item retrieval</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>8.6 Typeform → CRM/Database: 2 Workflows</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Workflow</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Hubspot Workflow</td><td>Typeform → HubSpot</td></tr>
+<tr><td>Typeformtrigger Workflow</td><td>Typeform trigger → CRM/Database</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>8.7 Logistics/Delivery (Onfleet): 2 Workflows</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Workflow</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Onfleet Driver signup message in Slack</td><td>Onfleet driver signup → Slack</td></tr>
+<tr><td>Create an Onfleet task when a file in Google Drive is updated</td><td>Drive file update → Onfleet task</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>8.8 Notion/Airtable Automation: 2 Workflows</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Workflow</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Googledrivetrigger Workflow</td><td>Drive trigger → Notion/Airtable</td></tr>
+<tr><td>Sync New Files From Google Drive with Airtable</td><td>Drive → Airtable sync</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>8.9 OpenAI/GPT API: 2 Workflows</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Workflow</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Pipedrive Workflow</td><td>Pipedrive + OpenAI</td></tr>
+<tr><td>Pipedrive Workflow</td><td>Pipedrive + OpenAI (duplicate)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>8.10 Stripe + HubSpot + Slack: 1 Workflow</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Workflow</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>On new Stripe Invoice Payment update Hubspot and notify the team in Slack</td><td>Stripe invoice → HubSpot update → Slack notify</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>8.11 E-commerce (Shopify/WooCommerce): 1 Workflow</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Workflow</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Shopifytrigger Workflow</td><td>Shopify trigger → HubSpot</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>8.12 SMS/Voice (Twilio): 1 Workflow</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Workflow</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Send Typeforms leads via Whatsapp (Twilio)</td><td>Typeform → WhatsApp (Twilio)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>8.13 Webflow → CRM/Database: 1 Workflow</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Workflow</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Dynamically create tables in Airtable for your Webflow form submissions</td><td>Webflow → Airtable (dynamic tables)</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+
+
+
+
+
+
+<footer>
+<p>Verified on 2026-12-16. Source: the library README, workflow catalog, and analyzer.</p>
+</footer>
+</main>
+<script>
+(function () {
+ var toc = document.getElementById('toc');
+ if (!toc) return;
+ var headings = document.querySelectorAll('main h2');
+ if (!headings.length) return;
+ Array.prototype.forEach.call(headings, function (h, i) {
+ if (!h.id) h.id = 'section-' + (i + 1);
+ var a = document.createElement('a');
+ a.href = '#' + h.id;
+ a.textContent = h.textContent;
+ a.style.fontSize = '0.82rem';
+ a.style.color = '#3f3c35';
+ a.style.textDecoration = 'none';
+ a.style.padding = '0.3rem 0.7rem';
+ a.style.border = '1px solid #e2ddce';
+ a.style.borderRadius = '4px';
+ a.style.background = '#fbf9f3';
+ a.addEventListener('mouseenter', function () { a.style.color = '#1d1b17'; a.style.borderColor = '#b4502e'; });
+ a.addEventListener('mouseleave', function () { a.style.color = '#3f3c35'; a.style.borderColor = '#e2ddce'; });
+ toc.appendChild(a);
+ });
+})();
+</script>
+</body>
+</html>
