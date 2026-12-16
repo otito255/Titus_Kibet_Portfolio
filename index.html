@@ -26,7 +26,6 @@
       <a href="#how">How I work</a>
       <a href="#stack">Stack</a>
       <a href="#agents">Agents</a>
-      <a class="nav-cta" href="#email-dialog" data-email-open>Email me</a>
     </nav>
   </div>
 </header>
@@ -39,7 +38,6 @@
       <p class="lede">Working automations, multi-agent systems, and dashboards, shipped and documented. You can run them, hand them to someone else, and know what happens when they break.</p>
       <div class="actions">
         <a class="btn btn-primary" href="#work">See selected work</a>
-        <a class="btn btn-ghost" href="#email-dialog" data-email-open>Email me</a>
       </div>
       <p class="fact-line">80 documented workflows · 46 with AI · 5 MCP servers · 12-agent swarm · 21-agent pipeline · documented limits on every project</p>
     </div>
@@ -295,11 +293,6 @@
         <p class="eyebrow">06 · Next step</p>
         <h2>Send me the process that is costing the most hours.</h2>
         <p>Tell me what happens today, who does it, and what happens when it goes wrong. I will reply with the smallest useful build, what it would save, and what it would take to run.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="#email-dialog" data-email-open>Email me</a>
-          <a class="btn btn-ghost" href="https://wa.me/254700096614" target="_blank" rel="noopener" aria-label="Message Titus on WhatsApp at +254****6614">WhatsApp +254****6614</a>
-        </div>
-        <p class="contact-email">Direct email: <strong>tkibet325@gmail.com</strong></p>
       </div>
     </div>
   </section>
@@ -320,62 +313,5 @@
   </div>
 </footer>
 
-<dialog id="email-dialog" class="email-dialog" aria-labelledby="email-dialog-title">
-  <form method="dialog" class="email-dialog-close-form">
-    <button type="submit" class="email-dialog-close" aria-label="Close email dialog">&times;</button>
-  </form>
-  <div class="email-dialog-body">
-    <p class="email-address" id="email-address">tkibet325@gmail.com</p>
-    <p class="eyebrow">Email</p>
-    <h2 id="email-dialog-title">Send me a message</h2>
-    <p class="email-dialog-note">Copy the address below to send an email.</p>
-    <div class="email-dialog-actions">
-      <button type="button" class="btn btn-primary" id="email-copy">Copy email</button>
-    </div>
-    <p class="email-dialog-status" id="email-status" role="status" aria-live="polite"></p>
-  </div>
-</dialog>
-
-<script>
-(function () {
-  var dialog = document.getElementById('email-dialog');
-  if (!dialog) return;
-  var openers = document.querySelectorAll('[data-email-open]');
-  var copy = document.getElementById('email-copy');
-  var status = document.getElementById('email-status');
-  var address = document.getElementById('email-address').textContent.trim();
-
-  function openDialog(event) {
-    event.preventDefault();
-    if (typeof dialog.showModal === 'function') {
-      if (!dialog.open) dialog.showModal();
-    } else {
-      dialog.setAttribute('open', '');
-    }
-  }
-
-  Array.prototype.forEach.call(openers, function (btn) {
-    btn.addEventListener('click', openDialog);
-  });
-
-  if (copy) {
-    copy.addEventListener('click', function () {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(address).then(function () {
-          status.textContent = 'Email copied to clipboard.';
-        }).catch(function () {
-          status.textContent = 'Copy failed. Email: ' + address;
-        });
-      } else {
-        status.textContent = 'Email: ' + address;
-      }
-    });
-  }
-
-  dialog.addEventListener('click', function (event) {
-    if (event.target === dialog) dialog.close();
-  });
-})();
-</script>
 </body>
 </html>

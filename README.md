@@ -70,7 +70,7 @@ After the first publish, later updates are a normal commit and push. GitHub Page
 - `index.html` controls the landing page, selected-work summary, capabilities, and contact section.
 - `gallery.html` and `images/` (including `images/thumbs/`) control the screenshot gallery.
 - `theme.css` controls colors, typography, spacing, layout, and responsive rules.
-- The Email me buttons open a dialog with the contact email and a copy action; no mailto popup is used.
+- The site does not publish contact details.
 - Each project page controls its own architecture, metrics, and limits.
 - Keep the filenames and relative links unchanged so navigation and GitHub Pages continue to work.
 - The site loads fonts from Google Fonts. If that is unavailable, it falls back to system fonts.
@@ -80,7 +80,6 @@ After the first publish, later updates are a normal commit and push. GitHub Page
 - No build step, package manager, or API keys are required to run or publish this site.
 - The gallery contains 14 full-size WebP screenshots and 14 small 640x360 thumbnails from four projects. The gallery displays the thumbnails; each link opens the full-size image. Deriv Fleet views show demo account balances only; no real money was involved.
 - No credentials, private tokens, or local machine paths are included.
-- The contact email and WhatsApp number are intentional portfolio details.
 - The working project files behind this site, such as the n8n catalog, system maps, and runbooks, are not part of this deployable folder.
 
 ## License

@@ -592,83 +592,6 @@ td:first-child { font-family: var(--font-mono); font-size: 0.82rem; }
 .contact-panel .btn-ghost:hover { background: rgba(255, 255, 255, 0.06); border-color: #6b6353; color: #fff; }
 .contact-panel a { color: #f0c9b5; }
 .contact-panel a:hover { color: #fff; }
-.contact-email {
-  margin: 1rem 0 0;
-  font-size: 0.9rem;
-  color: var(--dark-muted);
-}
-.contact-email strong {
-  color: var(--dark-text);
-  font-family: var(--font-mono);
-  font-weight: 400;
-}
-
-/* ---------- Email dialog ---------- */
-.email-dialog {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: min(92vw, 520px);
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 24px 80px rgba(29, 27, 23, 0.35);
-}
-.email-dialog::backdrop { background: rgba(29, 27, 23, 0.55); }
-.email-dialog-close-form { margin: 0; }
-.email-dialog-close {
-  position: absolute;
-  top: 0.7rem;
-  right: 0.7rem;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 1.4rem;
-  line-height: 1;
-  cursor: pointer;
-}
-.email-dialog-close:hover { background: var(--paper-2); }
-.email-dialog-body { padding: 2rem 2rem 1.75rem; }
-.email-dialog .email-address {
-  margin: 0 0 1rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: clamp(1rem, 2.5vw, 1.15rem);
-  overflow-wrap: anywhere;
-}
-.email-dialog .eyebrow { margin-bottom: 0.4rem; color: var(--accent-strong); }
-.email-dialog h2 {
-  margin: 0 0 0.5rem;
-  font-size: clamp(1.7rem, 4vw, 2.2rem);
-}
-.email-dialog-note {
-  margin: 0 0 1rem;
-  color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.55;
-}
-.email-dialog-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-}
-.email-dialog-status {
-  min-height: 1.2em;
-  margin: 0.75rem 0 0;
-  color: var(--accent-strong);
-  font-size: 0.85rem;
-}
-
 /* ---------- Footer ---------- */
 footer {
   border-top: 1px solid var(--line);
@@ -796,8 +719,6 @@ select:focus-visible {
 }
 @media (max-width: 640px) {
   .gallery-grid { grid-template-columns: 1fr; }
-  .email-dialog-body { padding: 1.75rem 1.25rem 1.5rem; }
-  .email-dialog-actions .btn { flex: 1 1 auto; }
 }
 
 /* ---------- Print ---------- */
